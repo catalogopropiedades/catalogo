@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel de propiedades · 3M</title>
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f3f5f8;--surface:#fff;--surface2:#eef2f6;--ink:#1b2a3d;--muted:#5d6b7c;--line:#dbe2ea;--brand:#2d5b8a;--green:#8fa035;--late:#b4443a;--ok:#4f7d2c;--go:#b07a17;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1620;--surface:#17212d;--surface2:#1e2a38;--ink:#e6ecf2;--muted:#98a7b8;--line:#2a3848;--brand:#7fb0e0;--green:#bccd5c;--late:#ef8b80;--ok:#9fcf72;--go:#e7b55a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 80px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+h1{font:600 clamp(22px,5vw,28px)/1.15 Outfit,sans-serif;margin:2px 0 0}
+h2{font:600 20px/1.2 Outfit,sans-serif;margin:0}
+.muted{color:var(--muted);font-size:13px}
+button,.btn{font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+button.danger{color:var(--late)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{min-height:140px;resize:vertical}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input{flex:1 1 220px;width:auto}
+.toolbar select{width:auto}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer}
+.row:hover{border-color:var(--brand)}
+.row img,.row .noimg{width:64px;height:48px;object-fit:cover;border-radius:6px;background:var(--surface2)}
+.row .t{font-weight:600;line-height:1.3}
+.row .s{font-size:13px;color:var(--muted)}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--surface2);white-space:nowrap}
+.pill.disponible{color:var(--ok)}.pill.reservada{color:var(--go)}.pill.vendida{color:var(--late)}.pill.oculta{color:var(--muted)}
+.warn{font-size:12px;color:var(--go)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid .full{grid-column:1/-1}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.row{grid-template-columns:56px 1fr}.row .pill{grid-column:2;justify-self:start}}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.ph{position:relative;width:120px}
+.ph img{width:120px;height:90px;object-fit:cover;border-radius:6px;display:block;background:var(--surface2)}
+.ph .tag{position:absolute;top:4px;left:4px;font-size:11px;font-weight:700;background:var(--brand);color:var(--surface);border-radius:4px;padding:1px 6px}
+.ph .acts{display:flex;gap:4px;margin-top:4px}
+.ph .acts button{padding:2px 8px;font-size:12px}
+.estados{display:flex;gap:6px;flex-wrap:wrap}
+.estados button[aria-pressed=true]{background:var(--brand);color:var(--surface);border-color:var(--brand)}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px}
+.alert{background:var(--surface2);border-left:3px solid var(--go);padding:10px 12px;border-radius:6px;font-size:14px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;display:none;z-index:9}
+.login{max-width:380px;margin:12vh auto 0}
+.login form{display:grid;gap:12px}
+.chk{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-weight:500;font-size:14px;white-space:nowrap}
+.chk input{width:auto}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="vLogin" class="login hidden">
+    <div class="eyebrow">3M Consultora</div>
+    <h1>Panel de propiedades</h1>
+    <p class="muted">Entrá con el correo y la contraseña que te dio el administrador.</p>
+    <form id="fLogin" class="card">
+      <div><label for="email">Correo</label><input id="email" type="email" autocomplete="username" required></div>
+      <div><label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password" required></div>
+      <button class="primary" type="submit">Entrar</button>
+      <div id="loginErr" class="warn"></div>
+    </form>
+  </section>
+
+  <section id="vConfig" class="login hidden">
+    <h1>Falta conectar la base</h1>
+    <p class="muted">Completá <code>app/config.js</code> con el Project URL y la anon key del proyecto de Supabase.</p>
+  </section>
+
+  <section id="vList" class="hidden">
+    <header>
+      <div><div class="eyebrow">3M Consultora</div><h1>Propiedades</h1><div class="muted" id="who"></div></div>
+      <div class="toolbar" style="margin:0">
+        <a class="btn" href="../" target="_blank" rel="noopener">Ver catálogo</a>
+        <button class="primary" id="bNew">+ Nueva propiedad</button>
+        <button id="bOut">Salir</button>
+      </div>
+    </header>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Buscar por título, zona o captador">
+      <select id="fEstado"><option value="">Todos los estados</option><option>disponible</option><option>reservada</option><option>vendida</option><option>oculta</option></select>
+      <select id="fTipo"><option value="">Todos los tipos</option><option>Casa</option><option>Departamento</option><option>Terreno</option><option>Campo</option><option>Comercial</option></select>
+      <label class="chk"><input type="checkbox" id="fRev"> Solo a revisar</label>
+    </div>
+    <div class="muted" id="count" style="margin-bottom:8px"></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="vEdit" class="hidden">
+    <header>
+      <div><button id="bBack">← Volver</button></div>
+      <div class="muted" id="editMeta"></div>
+    </header>
+    <div id="revAlert" class="alert hidden"></div>
+    <form id="fEdit" class="card">
+      <div class="grid">
+        <div class="full"><label for="titulo">Título</label><input id="titulo" required></div>
+        <div><label for="tipo">Tipo</label><select id="tipo"><option>Casa</option><option>Departamento</option><option>Terreno</option><option>Campo</option><option>Comercial</option></select></div>
+        <div><label for="zona">Zona / dirección</label><input id="zona"></div>
+        <div class="full"><label>Estado</label>
+          <div class="estados" id="estados">
+            <button type="button" data-e="disponible">Disponible</button>
+            <button type="button" data-e="reservada">Reservada</button>
+            <button type="button" data-e="vendida">Vendida</button>
+            <button type="button" data-e="oculta">Oculta (no se publica)</button>
+          </div>
+        </div>
+        <div><label for="moneda">Moneda</label><select id="moneda"><option>USD</option><option>Gs</option></select></div>
+        <div><label for="precio_total">Precio total</label><input id="precio_total" inputmode="numeric" placeholder="Ej.: 350.000"></div>
+        <div><label for="precio_por_unidad">Precio por unidad (opcional)</label><input id="precio_por_unidad" inputmode="numeric"></div>
+        <div><label for="unidad_precio">Unidad del precio</label><select id="unidad_precio"><option value="">—</option><option>ha</option><option>m²</option></select></div>
+        <div><label for="superficie">Superficie</label><input id="superficie" inputmode="decimal"></div>
+        <div><label for="superficie_unidad">Unidad de superficie</label><select id="superficie_unidad"><option value="">—</option><option>m²</option><option>ha</option></select></div>
+        <div class="full"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="consultar" style="width:auto"> Mostrar "Consultar" en lugar del precio</label></div>
+        <div><label for="lat">Latitud</label><input id="lat" inputmode="decimal"></div>
+        <div><label for="lng">Longitud</label><input id="lng" inputmode="decimal"></div>
+        <div class="full"><label for="maps_url">Link de Google Maps</label><input id="maps_url" type="url" placeholder="Pegá el link y se completan latitud y longitud si las trae"></div>
+        <div class="full">
+          <label>Fotos (la primera es la portada: tiene que ser una foto real)</label>
+          <div class="photos" id="photos"></div>
+          <div style="margin-top:8px"><input type="file" id="upload" accept="image/*" multiple></div>
+          <div class="muted" id="upMsg"></div>
+        </div>
+        <div class="full"><label for="descripcion">Descripción</label><textarea id="descripcion"></textarea></div>
+        <div><label for="captador">Captador (interno)</label><input id="captador"></div>
+        <div><label for="dueno">Dueño (interno)</label><input id="dueno"></div>
+        <div class="full"><label for="notas_internas">Notas internas (no se publican)</label><textarea id="notas_internas" style="min-height:70px"></textarea></div>
+        <div class="full"><label for="a_revisar">A revisar</label><input id="a_revisar" placeholder="Vacío cuando la ficha está completa"></div>
+      </div>
+      <div class="bar">
+        <button type="button" id="bCancel">Cancelar</button>
+        <button type="submit" class="primary" id="bSave">Guardar y publicar</button>
+      </div>
+    </form>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const show = id => ['vLogin','vConfig','vList','vEdit'].forEach(v => $('#'+v).classList.toggle('hidden', v !== id));
+const toast = m => { const t=$('#toast'); t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2600); };
+const cfg = window.TRIADA || {};
+if (!cfg.url || cfg.url.startsWith('PEGAR')) { show('vConfig'); throw new Error('config'); }
+const sb = supabase.createClient(cfg.url, cfg.anonKey);
+
+let props = [], cur = null, curFotos = [], curEstado = 'disponible';
+const num = v => { if (v === '' || v == null) return null; const n = Number(String(v).replace(/\./g,'').replace(',','.')); return isNaN(n) ? null : n; };
+const fmt = n => n == null ? '' : Number(n).toLocaleString('es-PY');
+const slug = t => t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
+const precioTxt = p => p.consultar || (p.precio_total == null && p.precio_por_unidad == null) ? 'Consultar'
+  : (p.moneda==='Gs'?'Gs. ':'USD ') + fmt(p.precio_total ?? p.precio_por_unidad) + (p.precio_total == null && p.unidad_precio ? ' / '+p.unidad_precio : '');
+
+async function boot() {
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return show('vLogin');
+  const { data: yo } = await sb.from('equipo').select('nombre,rol').eq('user_id', session.user.id).maybeSingle();
+  if (!yo) { await sb.auth.signOut(); $('#loginErr').textContent = 'Tu usuario no está habilitado en el equipo. Pedile acceso al administrador.'; return show('vLogin'); }
+  $('#who').textContent = 'Hola, ' + yo.nombre;
+  await load(); show('vList');
+}
+async function load() {
+  const { data, error } = await sb.from('propiedades').select('*').order('orden', { nullsFirst:true }).order('creado', { ascending:false });
+  if (error) return toast('No se pudo cargar: ' + error.message);
+  props = data; render();
+}
+function render() {
+  const q = $('#q').value.trim().toLowerCase(), e = $('#fEstado').value, t = $('#fTipo').value, r = $('#fRev').checked;
+  const f = props.filter(p => (!e || p.estado===e) && (!t || p.tipo===t) && (!r || p.a_revisar) &&
+    (!q || [p.titulo,p.zona,p.captador,p.dueno].join(' ').toLowerCase().includes(q)));
+  $('#count').textContent = f.length + ' de ' + props.length + ' propiedades';
+  $('#list').innerHTML = '';
+  f.forEach(p => {
+    const d = document.createElement('div'); d.className='row'; d.tabIndex=0;
+    const img = p.fotos?.[0] ? `<img loading="lazy" src="${p.fotos[0]}" alt="">` : '<div class="noimg"></div>';
+    d.innerHTML = `${img}<div><div class="t"></div><div class="s"></div>${p.a_revisar?'<div class="warn">A revisar</div>':''}</div><span class="pill ${p.estado}">${p.estado}</span>`;
+    d.querySelector('.t').textContent = p.titulo;
+    d.querySelector('.s').textContent = [p.zona, precioTxt(p)].filter(Boolean).join(' · ');
+    d.onclick = () => edit(p); d.onkeydown = ev => ev.key==='Enter' && edit(p);
+    $('#list').appendChild(d);
+  });
+}
+const F = ['titulo','tipo','zona','moneda','precio_total','precio_por_unidad','unidad_precio','superficie','superficie_unidad','lat','lng','maps_url','descripcion','captador','dueno','notas_internas','a_revisar'];
+const NUMS = ['precio_total','precio_por_unidad','superficie','lat','lng'];
+function edit(p) {
+  cur = p || null;
+  F.forEach(k => { const v = p?.[k]; $('#'+k).value = v == null ? '' : (['precio_total','precio_por_unidad'].includes(k) ? fmt(v) : v); });
+  if (!p) { $('#tipo').value='Casa'; $('#moneda').value='USD'; }
+  $('#consultar').checked = !!p?.consultar;
+  setEstado(p?.estado || 'disponible');
+  curFotos = [...(p?.fotos || [])]; drawFotos();
+  $('#revAlert').classList.toggle('hidden', !p?.a_revisar); $('#revAlert').textContent = p?.a_revisar ? 'A revisar: ' + p.a_revisar : '';
+  $('#editMeta').textContent = p ? 'Última edición: ' + new Date(p.editado).toLocaleString('es-PY') : 'Propiedad nueva';
+  show('vEdit'); window.scrollTo(0,0);
+}
+function setEstado(e) { curEstado = e; document.querySelectorAll('#estados button').forEach(b => b.setAttribute('aria-pressed', b.dataset.e===e)); }
+document.querySelectorAll('#estados button').forEach(b => b.onclick = () => setEstado(b.dataset.e));
+function drawFotos() {
+  const w = $('#photos'); w.innerHTML = '';
+  curFotos.forEach((u,i) => {
+    const d = document.createElement('div'); d.className='ph';
+    d.innerHTML = `<img src="${u}" alt="">${i===0?'<span class="tag">Portada</span>':''}<div class="acts"><button type="button" data-a="l" ${i===0?'disabled':''}>←</button><button type="button" data-a="r" ${i===curFotos.length-1?'disabled':''}>→</button><button type="button" class="danger" data-a="x">Quitar</button></div>`;
+    d.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const a = b.dataset.a;
+      if (a==='x') curFotos.splice(i,1);
+      else { const j = a==='l' ? i-1 : i+1; [curFotos[i],curFotos[j]] = [curFotos[j],curFotos[i]]; }
+      drawFotos();
+    });
+    w.appendChild(d);
+  });
+}
+async function shrink(file) {
+  const img = await createImageBitmap(file); const max = 1600, k = Math.min(1, max/Math.max(img.width,img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return new Promise(r => c.toBlob(r,'image/jpeg',0.85));
+}
+$('#upload').onchange = async ev => {
+  const files = [...ev.target.files]; if (!files.length) return;
+  const base = cur?.id || slug($('#titulo').value || 'propiedad');
+  for (const [n,f] of files.entries()) {
+    $('#upMsg').textContent = `Subiendo ${n+1} de ${files.length}…`;
+    const path = `${base}/${Date.now()}-${n}.jpg`;
+    const { error } = await sb.storage.from('fotos').upload(path, await shrink(f), { contentType:'image/jpeg' });
+    if (error) { $('#upMsg').textContent = 'Error al subir: ' + error.message; return; }
+    curFotos.push(sb.storage.from('fotos').getPublicUrl(path).data.publicUrl); drawFotos();
+  }
+  $('#upMsg').textContent = 'Fotos subidas. Acordate de guardar.'; ev.target.value = '';
+};
+$('#maps_url').onchange = () => {
+  const m = $('#maps_url').value.match(/@?(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/);
+  if (m && !$('#lat').value) { $('#lat').value = m[1]; $('#lng').value = m[2]; }
+};
+$('#fEdit').onsubmit = async ev => {
+  ev.preventDefault(); $('#bSave').disabled = true;
+  const row = {}; F.forEach(k => { const v = $('#'+k).value.trim(); row[k] = NUMS.includes(k) ? num(v) : (v || null); });
+  row.consultar = $('#consultar').checked; row.estado = curEstado; row.fotos = curFotos;
+  if (!row.moneda) row.moneda = 'USD';
+  let res;
+  if (cur) res = await sb.from('propiedades').update(row).eq('id', cur.id).select().single();
+  else {
+    let id = slug(row.titulo); if (props.some(p => p.id===id)) id += '-' + Date.now().toString(36).slice(-4);
+    res = await sb.from('propiedades').insert({ ...row, id, orden: 0 }).select().single();
+  }
+  $('#bSave').disabled = false;
+  if (res.error) return toast('No se guardó: ' + res.error.message);
+  toast('Guardado. El catálogo ya muestra el cambio.');
+  await load(); show('vList');
+};
+$('#fLogin').onsubmit = async ev => {
+  ev.preventDefault(); $('#loginErr').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value, password: $('#pass').value });
+  if (error) $('#loginErr').textContent = 'No pudimos entrar. Revisá el correo y la contraseña.'; else boot();
+};
+$('#bOut').onclick = async () => { await sb.auth.signOut(); show('vLogin'); };
+$('#bNew').onclick = () => edit(null);
+$('#bBack').onclick = $('#bCancel').onclick = () => show('vList');
+['#q','#fEstado','#fTipo','#fRev'].forEach(s => $(s).addEventListener('input', render));
+boot();
+</script>
+</body>
+</html>
