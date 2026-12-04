@@ -55,6 +55,8 @@ function semilla(){
     m('in','Venta delivery',164000,'Billetera','13:22'),
     m('in','Venta mostrador',520000,'Efectivo','13:48'),
   ];
+  const ahora = new Date().getHours() * 60 + new Date().getMinutes(), ini = 7 * 60 + 30, fin = 13 * 60 + 48;
+  if (ahora > 8 * 60 + 30) movs.forEach(x => { const m = T.minutos(x.hora), n = Math.round(ini + (m - ini) * (Math.min(ahora, 21 * 60) - 20 - ini) / (fin - ini)); x.hora = String(Math.floor(n / 60)).padStart(2,'0') + ':' + String(n % 60).padStart(2,'0'); });
   const porPagar = [
     { id: 101, prov: 'ANDE · luz del local', monto: 1340000, vence: key(addDays(h, -1)), pagado: false },
     { id: 102, prov: 'Alquiler del local', monto: 3500000, vence: key(h), pagado: false },

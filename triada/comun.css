@@ -48,9 +48,10 @@ a{color:var(--cy)}
 .top{padding:16px 16px 14px;position:relative}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--grad);opacity:.85}
 .brand{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
-.brand .wm{font-family:var(--mark);font-size:22px;letter-spacing:.06em;font-weight:400;
+.brand>div:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand .wm{font-family:var(--mark);font-size:22px;letter-spacing:.06em;font-weight:400;-webkit-text-stroke:.7px #fff;line-height:1.1;
   background:linear-gradient(180deg,#fff 30%,#cfe9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand .sub{font-size:10px;letter-spacing:.22em;color:var(--tx2);text-transform:uppercase;margin-left:6px}
+.brand .sub{font-size:10px;letter-spacing:.24em;color:var(--tx2);text-transform:uppercase;white-space:nowrap}
 .modo{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;align-self:center}
 .modo button{border:0;background:none;padding:6px 11px;border-radius:999px;font-size:12px;color:var(--tx2);cursor:pointer}
 .modo button.on{background:var(--grad);color:#06101f;font-weight:600}

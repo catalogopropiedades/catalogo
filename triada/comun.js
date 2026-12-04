@@ -19,6 +19,8 @@
   T.fechaLarga = d => { const x = new Date(d); return DIAS_L[x.getDay()] + ' ' + x.getDate() + '/' + String(x.getMonth()+1).padStart(2,'0'); };
   T.dm = d => { const x = new Date(d); return String(x.getDate()).padStart(2,'0') + '/' + String(x.getMonth()+1).padStart(2,'0'); };
   T.hora = d => { const x = d ? new Date(d) : new Date(); return String(x.getHours()).padStart(2,'0') + ':' + String(x.getMinutes()).padStart(2,'0'); };
+  /* hora relativa a ahora (en minutos), dentro del horario comercial */
+  T.rel = off => { const n = new Date(); let m = n.getHours() * 60 + n.getMinutes() + off; m = Math.max(6 * 60, Math.min(23 * 60 + 30, m)); m = Math.round(m / 5) * 5; return String(Math.floor(m / 60)).padStart(2,'0') + ':' + String(m % 60).padStart(2,'0'); };
   T.minutos = hhmm => { const [h, m] = String(hhmm).split(':').map(Number); return h * 60 + (m || 0); };
 
   /* estado guardado en el navegador (cada demo el suyo) */
@@ -90,7 +92,7 @@
 
   T.barra = (onReset) => {
     const b = document.createElement('div'); b.className = 'demo-bar';
-    b.innerHTML = '<a href="../">' + T.LOGO + '<span>Triada · demo con datos de ejemplo</span></a><button type="button">Reiniciar demo</button>';
+    b.innerHTML = '<a href="../index.html">' + T.LOGO + '<span>Triada · demo con datos de ejemplo</span></a><button type="button">Reiniciar demo</button>';
     b.querySelector('button').onclick = () => { onReset(); T.toast('Demo reiniciada'); };
     return b;
   };
