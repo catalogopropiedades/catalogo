@@ -9,6 +9,11 @@
 <meta property="og:title" content="Triada · Demos de Ventto, Ordo y Nomio">
 <meta property="og:description" content="Apps de gestión a medida de tu negocio. Hecho en Paraguay por 3M Consultora.">
 <meta property="og:image" content="img/triada-icono-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Triada">
 <link rel="icon" href="img/triada-icono-32.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,7 +39,7 @@
 .ap .go{position:absolute;right:16px;top:18px;font-size:13px;color:var(--cy);font-weight:600}
 .ap.off{opacity:.75}
 .foot{padding:8px 16px 40px;font-size:13px;color:var(--tx2)}
-.foot a.btn{margin-top:12px}
+.foot .btn{margin-top:12px}
 </style>
 </head>
 <body>
@@ -58,8 +63,21 @@
   <div class="foot">
     Hecho en Paraguay · con tu marca · soporte directo.<br>
     ¿Qué querés ordenar en tu negocio? Contanos y te mostramos un prototipo sin compromiso.<br>
+    <button class="btn pri full" id="inst" hidden>Instalar Triada en este celular</button>
+    <div class="tiny" id="ios" hidden style="margin-top:10px">Para instalarla en iPhone: tocá <b>Compartir</b> y después <b>Agregar a inicio</b>.</div>
     <a class="btn wa full" href="https://wa.me/595981869933?text=Hola%2C%20vi%20las%20demos%20de%20Triada%20y%20quiero%20saber%20m%C3%A1s" target="_blank" rel="noopener">WhatsApp 0981 869 933</a>
   </div>
 </div>
+<script>
+(function(){
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) return;
+  const b = document.getElementById('inst'); let ev = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; b.hidden = false; });
+  b.onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; b.hidden = true; };
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) document.getElementById('ios').hidden = false;
+})();
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

@@ -6,6 +6,11 @@
 <title>Ventto · Caja y gastos</title>
 <meta name="description" content="Demo de Ventto, la app de caja y gastos de Triada by 3M Consultora.">
 <meta name="theme-color" content="#070a16">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ventto">
 <link rel="icon" href="../img/triada-icono-32.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -392,5 +397,6 @@ function resumenWA(){
 render();
 })();
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));</script>
 </body>
 </html>

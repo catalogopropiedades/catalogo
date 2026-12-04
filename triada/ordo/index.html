@@ -6,6 +6,11 @@
 <title>Ordo · Pedidos y presupuestos</title>
 <meta name="description" content="Demo de Ordo, la app de pedidos y presupuestos de Triada by 3M Consultora.">
 <meta name="theme-color" content="#070a16">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ordo">
 <link rel="icon" href="../img/triada-icono-32.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -323,5 +328,6 @@ render();
 setInterval(() => { if (!$('.sheet-bg.open')) render(); }, 60000);
 })();
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));</script>
 </body>
 </html>
