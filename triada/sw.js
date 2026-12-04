@@ -1,7 +1,7 @@
 /* Triada · service worker: la app abre rápido y funciona sin internet */
-const V = 'triada-v1';
+const V = 'triada-v2';
 const FILES = ['./', './index.html', './comun.css', './comun.js', './manifest.webmanifest',
-  './img/triada-icono-32.png', './img/triada-icono-192.png', './img/triada-icono-512.png', './img/apple-touch-icon.png',
+  './img/triada-icono-32.png', './img/triada-icono-192.png', './img/triada-icono-512.png', './img/apple-touch-icon.png', './img/triada-logo-dark.svg',
   './ventto/', './ventto/index.html', './ventto/manifest.webmanifest',
   './ordo/', './ordo/index.html', './ordo/manifest.webmanifest',
   './nomio/', './nomio/index.html', './nomio/manifest.webmanifest'];
