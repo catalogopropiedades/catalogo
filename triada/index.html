@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Triada · Demos</title>
+<meta name="description" content="Probá las demos de Ventto, Ordo y Nomio: apps de gestión a medida de Triada by 3M Consultora.">
+<meta name="theme-color" content="#070a16">
+<meta property="og:title" content="Triada · Demos de Ventto, Ordo y Nomio">
+<meta property="og:description" content="Apps de gestión a medida de tu negocio. Hecho en Paraguay por 3M Consultora.">
+<meta property="og:image" content="img/triada-icono-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Triada">
+<link rel="icon" href="img/triada-icono-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun.css">
+<style>
+.hero{padding:28px 16px 8px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo svg{width:46px;height:46px}
+.logo b{font-family:var(--mark);font-size:24px;letter-spacing:.1em;-webkit-text-stroke:.6px #fff;display:block;line-height:1.1}
+.logo span{font-size:10px;letter-spacing:.24em;color:var(--tx2)}
+.hero h1{font-size:34px;line-height:1.08;margin:28px 0 12px}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.apps{padding:8px 16px 24px;display:grid;gap:12px}
+.ap{display:block;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;position:relative;overflow:hidden}
+.ap::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--grad)}
+.ap .n{font-family:var(--mark);font-size:20px;letter-spacing:.08em;-webkit-text-stroke:.6px #fff}
+.ap .c{font-size:10px;letter-spacing:.22em;color:var(--tx2);text-transform:uppercase;margin:4px 0 10px}
+.ap ul{margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--tx2)}
+.ap li{padding:2px 0}
+.ap li::before{content:"✓ ";color:var(--cy)}
+.ap .go{position:absolute;right:16px;top:18px;font-size:13px;color:var(--cy);font-weight:600}
+.ap.off{opacity:.75}
+.foot{padding:8px 16px 40px;font-size:13px;color:var(--tx2)}
+.foot .btn{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="app" style="padding-bottom:0">
+  <div class="hero">
+    <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#141b28"/><g fill="none" stroke="#d4ad6c" stroke-width="7"><path d="M18 58 L50 30 L82 58"/><path d="M29 72 L50 53.5 L71 72"/><path d="M40 85 L50 76 L60 85"/></g></svg>
+      <div><b>TRIADA</b><span>BY 3M CONSULTORA</span></div></div>
+    <h1>Apps de gestión<br><em>a medida de tu negocio.</em></h1>
+    <p class="muted" style="font-size:15px">Probá las demos desde tu celular. Tienen datos de ejemplo: tocá, cargá y cambiá lo que quieras, no se rompe nada.</p>
+  </div>
+  <div class="apps">
+    <a class="ap" href="ventto/index.html"><span class="go">Probar →</span><div class="n">VENTTO</div><div class="c">Caja y gastos</div>
+      <ul><li>Cierre de caja: lo contado contra lo esperado</li><li>Gastos con foto de la factura y aviso de vencimientos</li><li>Ganancia por día, semana y mes</li><li>Resumen diario por WhatsApp</li><li>Modo dueño y modo cajero</li></ul></a>
+    <a class="ap" href="ordo/index.html"><span class="go">Probar →</span><div class="n">ORDO</div><div class="c">Pedidos y presupuestos</div>
+      <ul><li>Pedidos por estado, de nuevo a entregado</li><li>Aviso al cliente por WhatsApp</li><li>Presupuestos que se convierten en pedido</li><li>Entregas del día ordenadas por hora</li><li>Modo oficina y modo reparto</li></ul></a>
+    <a class="ap" href="nomio/index.html"><span class="go">Probar →</span><div class="n">NOMIO</div><div class="c">Personal</div>
+      <ul><li>Marcación de entrada con el celular</li><li>Llegadas tarde y ausencias al instante</li><li>Adelantos y sueldos sin cuentas a mano</li><li>Tareas del día por persona</li><li>Modo dueño y modo empleado, con su recibo</li></ul></a>
+    <div class="ap off"><div class="n">KOBRO</div><div class="c">Cobros y créditos</div>
+      <ul><li>Caso real funcionando hoy en una empresa de microcréditos</li><li>Pedinos una demostración en vivo</li></ul></div>
+  </div>
+  <div class="foot">
+    Hecho en Paraguay · con tu marca · soporte directo.<br>
+    ¿Qué querés ordenar en tu negocio? Contanos y te mostramos un prototipo sin compromiso.<br>
+    <button class="btn pri full" id="inst" hidden>Instalar Triada en este celular</button>
+    <div class="tiny" id="ios" hidden style="margin-top:10px">Para instalarla en iPhone: tocá <b>Compartir</b> y después <b>Agregar a inicio</b>.</div>
+    <a class="btn wa full" href="https://wa.me/595981869933?text=Hola%2C%20vi%20las%20demos%20de%20Triada%20y%20quiero%20saber%20m%C3%A1s" target="_blank" rel="noopener">WhatsApp 0981 869 933</a>
+  </div>
+</div>
+<script>
+(function(){
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) return;
+  const b = document.getElementById('inst'); let ev = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; b.hidden = false; });
+  b.onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; b.hidden = true; };
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) document.getElementById('ios').hidden = false;
+})();
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
