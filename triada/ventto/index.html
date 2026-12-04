@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ventto · Caja y gastos</title>
+<meta name="description" content="Demo de Ventto, la app de caja y gastos de Triada by 3M Consultora.">
+<meta name="theme-color" content="#070a16">
+<link rel="icon" href="../img/triada-icono-32.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+<div class="app" id="app"></div>
+<script src="../comun.js"></script>
+<script>
+(function(){
+const {$, $$, esc, gs, parse, key, addDays, hoy, fechaCorta, hora, dias} = T;
+
+/* ---------- datos de ejemplo ---------- */
+function rnd(seed){ return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function semilla(){
+  const h = hoy(), k = key(h);
+  const r = rnd(7);
+  const hist = {};
+  for (let i = 1; i <= 200; i++) {
+    const d = addDays(h, -i), dow = d.getDay();
+    const base = dow === 0 ? 1900000 : dow === 6 ? 6200000 : 4300000;
+    const entro = Math.round((base + r() * 1800000) / 5000) * 5000;
+    const salio = Math.round((entro * (.22 + r() * .2)) / 5000) * 5000;
+    hist[key(d)] = { in: entro, out: salio };
+  }
+  let id = 1;
+  const m = (tipo, concepto, monto, medio, h, cat, extra) => Object.assign({ id: id++, tipo, concepto, monto, medio, hora: h, cat: cat || '' }, extra || {});
+  const movs = [
+    m('in','Venta mostrador',185000,'Efectivo','07:42'),
+    m('out','Pan y facturas (Panadería Don Juan)',120000,'Efectivo','07:55','Mercadería',{factura:true}),
+    m('in','Venta mostrador',96000,'Efectivo','08:20'),
+    m('in','Venta delivery',125000,'Billetera','08:47'),
+    m('in','Venta mostrador',230000,'Tarjeta','09:05'),
+    m('out','Combustible moto delivery',180000,'Efectivo','09:30','Combustible'),
+    m('in','Venta mostrador',142000,'Efectivo','09:51'),
+    m('in','Pedido Colegio San José',1250000,'Transferencia','10:02'),
+    m('out','Pago proveedor de bebidas',650000,'Transferencia','10:15','Mercadería',{factura:true}),
+    m('in','Venta mostrador',380000,'Efectivo','10:42'),
+    m('in','Venta delivery',88000,'Billetera','11:10'),
+    m('in','Venta mostrador',412000,'Efectivo','11:38'),
+    m('out','Bolsas y descartables',95000,'Efectivo','11:50','Insumos',{factura:true}),
+    m('in','Venta mostrador',275000,'Tarjeta','12:14'),
+    m('in','Venta mostrador',318000,'Efectivo','12:40'),
+    m('out','Adelanto a Pablo (ayudante)',150000,'Efectivo','13:05','Personal'),
+    m('in','Venta delivery',164000,'Billetera','13:22'),
+    m('in','Venta mostrador',520000,'Efectivo','13:48'),
+  ];
+  const porPagar = [
+    { id: 101, prov: 'ANDE · luz del local', monto: 1340000, vence: key(addDays(h, -1)), pagado: false },
+    { id: 102, prov: 'Alquiler del local', monto: 3500000, vence: key(h), pagado: false },
+    { id: 103, prov: 'Distribuidora Guaraní (bebidas)', monto: 2180000, vence: key(addDays(h, 3)), pagado: false, factura: true },
+    { id: 104, prov: 'ESSAP · agua', monto: 185000, vence: key(addDays(h, 6)), pagado: false },
+    { id: 105, prov: 'Tigo internet', monto: 229000, vence: key(addDays(h, 11)), pagado: false },
+  ];
+  return { modo: 'dueno', tab: 'hoy', fondo: 500000, movs, porPagar, hist, cierre: null, nextId: 500, periodo: 'dia' };
+}
+
+const S = T.store('ventto', semilla);
+let st = S.get();
+const save = () => S.save();
+
+/* ---------- cálculos ---------- */
+const sum = (arr, f) => arr.reduce((a, x) => a + (f ? f(x) : x), 0);
+function totHoy(){
+  const entro = sum(st.movs.filter(x => x.tipo === 'in'), x => x.monto);
+  const salio = sum(st.movs.filter(x => x.tipo === 'out'), x => x.monto);
+  const efIn = sum(st.movs.filter(x => x.tipo === 'in' && x.medio === 'Efectivo'), x => x.monto);
+  const efOut = sum(st.movs.filter(x => x.tipo === 'out' && x.medio === 'Efectivo'), x => x.monto);
+  return { entro, salio, gan: entro - salio, caja: st.fondo + efIn - efOut, efIn, efOut };
+}
+function dia(d){
+  const k = key(d);
+  if (k === key(hoy())) { const t = totHoy(); return { in: t.entro, out: t.salio }; }
+  return st.hist[k] || { in: 0, out: 0 };
+}
+function serie(periodo){
+  const h = hoy(), out = [];
+  if (periodo === 'dia') {
+    for (let i = 6; i >= 0; i--) { const d = addDays(h, -i), v = dia(d); out.push({ l: i === 0 ? 'hoy' : dias[d.getDay()], in: v.in, out: v.out }); }
+  } else if (periodo === 'semana') {
+    for (let w = 7; w >= 0; w--) {
+      let a = { in: 0, out: 0 };
+      for (let j = 0; j < 7; j++) { const v = dia(addDays(h, -(w * 7 + j))); a.in += v.in; a.out += v.out; }
+      out.push({ l: w === 0 ? 'esta' : 'S-' + w, in: a.in, out: a.out });
+    }
+  } else {
+    const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    for (let mm = 5; mm >= 0; mm--) {
+      const ref = new Date(h.getFullYear(), h.getMonth() - mm, 1);
+      let a = { in: 0, out: 0 };
+      for (let d = new Date(ref); d.getMonth() === ref.getMonth() && d <= h; d = addDays(d, 1)) { const v = dia(d); a.in += v.in; a.out += v.out; }
+      out.push({ l: meses[ref.getMonth()], in: a.in, out: a.out });
+    }
+  }
+  return out;
+}
+function venceTxt(p){
+  const dd = Math.round((new Date(p.vence + 'T00:00:00') - hoy()) / 864e5);
+  if (dd < 0) return { t: 'Vencido hace ' + (-dd) + (dd === -1 ? ' día' : ' días'), c: 'bad' };
+  if (dd === 0) return { t: 'Vence hoy', c: 'warn' };
+  if (dd === 1) return { t: 'Vence mañana', c: 'warn' };
+  return { t: 'Vence en ' + dd + ' días', c: dd <= 3 ? 'warn' : 'mut' };
+}
+
+/* ---------- pantalla ---------- */
+const app = $('#app');
+function render(){
+  const t = totHoy(), dueno = st.modo === 'dueno';
+  if (!dueno && st.tab === 'reportes') st.tab = 'hoy';
+  app.innerHTML = '';
+  app.appendChild(T.barra(() => { st = S.reset(); render(); }));
+  const top = document.createElement('header'); top.className = 'top';
+  top.innerHTML = `
+    <div class="brand"><div><span class="wm">VENTTO</span><span class="sub">Caja y gastos</span></div>
+      <div class="modo" role="group" aria-label="Modo"><button data-modo="dueno" class="${dueno ? 'on' : ''}">Dueño</button><button data-modo="cajero" class="${!dueno ? 'on' : ''}">Cajero</button></div></div>
+    ${dueno ? `<div class="stats">
+      <div class="stat ok"><b>${gs(t.entro)}</b><span>Entró hoy</span></div>
+      <div class="stat bad"><b>${gs(t.salio)}</b><span>Salió hoy</span></div>
+      <div class="stat"><b>${gs(t.gan)}</b><span>Ganancia del día</span></div>
+      <div class="stat"><b>${gs(t.caja)}</b><span>Saldo en caja (efectivo)</span></div></div>`
+    : `<div class="stats">
+      <div class="stat"><b>${st.movs.length}</b><span>Movimientos de hoy</span></div>
+      <div class="stat"><b>${st.cierre ? 'Cerrada' : 'Abierta'}</b><span>Caja de hoy · fondo ${gs(st.fondo)}</span></div></div>`}`;
+  app.appendChild(top);
+  $$('[data-modo]', top).forEach(b => b.onclick = () => { st.modo = b.dataset.modo; save(); render(); T.toast(st.modo === 'dueno' ? 'Modo dueño: ves todo' : 'Modo cajero: carga y cierra caja'); });
+
+  const main = document.createElement('main'); app.appendChild(main);
+  if (st.tab === 'hoy') vistaHoy(main, t, dueno);
+  else if (st.tab === 'gastos') vistaGastos(main, dueno);
+  else vistaReportes(main);
+
+  const nav = document.createElement('nav'); nav.className = 'nav';
+  const tabs = [['hoy','Caja de hoy',T.icon.caja],['gastos','Gastos',T.icon.gasto]];
+  if (dueno) tabs.push(['reportes','Ganancias',T.icon.chart]);
+  nav.innerHTML = tabs.map(([k, l, i]) => `<button data-tab="${k}" class="${st.tab === k ? 'on' : ''}">${i}${l}</button>`).join('');
+  $$('[data-tab]', nav).forEach(b => b.onclick = () => { st.tab = b.dataset.tab; save(); render(); scrollTo(0, 0); });
+  app.appendChild(nav);
+}
+
+function itemMov(x){
+  const fac = x.foto ? ' · con foto' : x.factura ? ' · con factura' : '';
+  return `<div class="item" data-mov="${x.id}"><div class="main"><div class="t">${esc(x.concepto)}</div>
+    <div class="s">${esc(x.medio)} · ${x.hora}${x.cat ? ' · ' + esc(x.cat) : ''}${fac}</div></div>
+    <div class="amt ${x.tipo}">${x.tipo === 'in' ? '+ ' : '− '}${T.num(x.monto)}</div></div>`;
+}
+
+function vistaHoy(main, t, dueno){
+  const movs = st.movs.slice().reverse();
+  const venc = st.porPagar.filter(p => !p.pagado && venceTxt(p).c !== 'mut');
+  main.innerHTML = `
+    <h1>Caja de hoy</h1>
+    <div class="muted">${fechaCorta(hoy())} · ${st.movs.length} movimientos</div>
+    <div class="row mt">
+      <button class="btn pri" data-a="in" ${st.cierre ? 'disabled' : ''}>+ Ingreso</button>
+      <button class="btn" data-a="out" ${st.cierre ? 'disabled' : ''}>− Gasto</button>
+      <button class="btn" data-a="cerrar">${st.cierre ? 'Ver cierre' : 'Cerrar caja'}</button>
+    </div>
+    ${st.cierre ? `<div class="notice">Caja cerrada a las <b>${st.cierre.hora}</b>. ${st.cierre.dif === 0 ? 'Cuadró justo.' : (st.cierre.dif > 0 ? 'Sobraron ' : 'Faltaron ') + '<b>' + gs(Math.abs(st.cierre.dif)) + '</b>.'}</div>` : ''}
+    ${dueno && venc.length ? `<div class="alert warn">⚠️ <b>${venc.length} ${venc.length === 1 ? 'pago vence' : 'pagos vencen'}</b> pronto o ya vencieron: ${venc.map(p => esc(p.prov.split(' ·')[0])).join(', ')}. <a href="#" data-a="vergastos">Ver</a></div>` : ''}
+    ${dueno ? `<h2>Últimos 7 días <small>ganancia</small></h2>${barras(serie('dia'))}` : ''}
+    <h2>Movimientos <small>${movs.length}</small></h2>
+    <div class="list">${movs.map(itemMov).join('') || '<div class="empty">Todavía no hay movimientos hoy.</div>'}</div>
+    ${dueno ? `<button class="btn wa full mt" data-a="wa">Enviar resumen del día por WhatsApp</button>` : ''}`;
+  main.querySelector('[data-a=in]').onclick = () => formMov('in');
+  main.querySelector('[data-a=out]').onclick = () => formMov('out');
+  main.querySelector('[data-a=cerrar]').onclick = cerrarCaja;
+  const vg = main.querySelector('[data-a=vergastos]'); if (vg) vg.onclick = e => { e.preventDefault(); st.tab = 'gastos'; render(); };
+  const w = main.querySelector('[data-a=wa]'); if (w) w.onclick = resumenWA;
+  $$('[data-mov]', main).forEach(el => el.onclick = () => verMov(+el.dataset.mov));
+  bindBars(main);
+}
+
+function barras(s){
+  const max = Math.max(...s.map(x => Math.abs(x.in - x.out)), 1);
+  return `<div class="bars">${s.map((x, i) => { const g = x.in - x.out; return `<div class="b ${g < 0 ? 'neg' : ''}" data-bar="${i}" title="${x.l}: ${gs(g)}"><i style="height:${Math.max(3, Math.abs(g) / max * 100)}%"></i></div>`; }).join('')}</div>
+    <div class="bars-l">${s.map(x => `<span>${x.l}</span>`).join('')}</div>
+    <div class="tiny" id="barinfo" style="margin-top:6px">Tocá una barra para ver el detalle.</div>`;
+}
+function bindBars(root){
+  const s = st.tab === 'reportes' ? serie(st.periodo) : serie('dia');
+  $$('[data-bar]', root).forEach(b => b.onclick = () => {
+    $$('[data-bar]', root).forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+    const x = s[+b.dataset.bar];
+    $('#barinfo', root).innerHTML = `<b style="color:#fff">${x.l}</b> · entró ${gs(x.in)} · salió ${gs(x.out)} · ganancia <b style="color:#fff">${gs(x.in - x.out)}</b>`;
+  });
+}
+
+function vistaGastos(main, dueno){
+  const pend = st.porPagar.filter(p => !p.pagado).sort((a, b) => a.vence.localeCompare(b.vence));
+  const pag = st.porPagar.filter(p => p.pagado);
+  const gastos = st.movs.filter(x => x.tipo === 'out').reverse();
+  main.innerHTML = `
+    <h1>Gastos</h1>
+    <div class="muted">Con foto de la factura y aviso de vencimientos</div>
+    <div class="row mt"><button class="btn pri" data-a="out" ${st.cierre ? 'disabled' : ''}>− Cargar gasto</button>${dueno ? '<button class="btn" data-a="pp">+ Factura a pagar</button>' : ''}</div>
+    ${dueno ? `<h2>Por pagar <small>${gs(sum(pend, p => p.monto))}</small></h2>
+    <div class="list">${pend.map(p => { const v = venceTxt(p); return `<div class="item" data-pp="${p.id}"><div class="main"><div class="t">${esc(p.prov)}</div><div class="s">${gs(p.monto)}${p.foto || p.factura ? ' · con factura' : ''}</div></div><span class="tag ${v.c}">${v.t}</span></div>`; }).join('') || '<div class="empty">No hay pagos pendientes.</div>'}</div>
+    ${pag.length ? `<div class="tiny mt">Pagados hoy: ${pag.map(p => esc(p.prov)).join(', ')}</div>` : ''}` : ''}
+    <h2>Gastos de hoy <small>${gs(sum(gastos, x => x.monto))}</small></h2>
+    <div class="list">${gastos.map(itemMov).join('') || '<div class="empty">Sin gastos hoy.</div>'}</div>`;
+  main.querySelector('[data-a=out]').onclick = () => formMov('out');
+  const pp = main.querySelector('[data-a=pp]'); if (pp) pp.onclick = formPorPagar;
+  $$('[data-pp]', main).forEach(el => el.onclick = () => pagar(+el.dataset.pp));
+  $$('[data-mov]', main).forEach(el => el.onclick = () => verMov(+el.dataset.mov));
+}
+
+function vistaReportes(main){
+  const s = serie(st.periodo);
+  const tIn = sum(s, x => x.in), tOut = sum(s, x => x.out);
+  const nom = { dia: 'últimos 7 días', semana: 'últimas 8 semanas', mes: 'últimos 6 meses' }[st.periodo];
+  const cats = {};
+  st.movs.filter(x => x.tipo === 'out').forEach(x => { cats[x.cat || 'Otros'] = (cats[x.cat || 'Otros'] || 0) + x.monto; });
+  const tc = sum(Object.values(cats)) || 1;
+  const medios = {};
+  st.movs.filter(x => x.tipo === 'in').forEach(x => { medios[x.medio] = (medios[x.medio] || 0) + x.monto; });
+  main.innerHTML = `
+    <h1>Ganancias</h1>
+    <div class="muted">Por día, semana y mes</div>
+    <div class="seg mt">${[['dia','Día'],['semana','Semana'],['mes','Mes']].map(([k, l]) => `<button data-p="${k}" class="${st.periodo === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="stats" style="margin:4px 0 14px">
+      <div class="stat ok"><b>${gs(tIn)}</b><span>Entró · ${nom}</span></div>
+      <div class="stat bad"><b>${gs(tOut)}</b><span>Salió</span></div>
+      <div class="stat"><b>${gs(tIn - tOut)}</b><span>Ganancia</span></div>
+      <div class="stat"><b>${tIn ? Math.round((tIn - tOut) / tIn * 100) : 0}%</b><span>Margen</span></div></div>
+    ${barras(s)}
+    <h2>Hoy, en qué se gastó</h2>
+    <div class="card">${Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([c, v]) => `
+      <div style="margin:6px 0"><div class="row" style="justify-content:space-between;font-size:13px"><span>${esc(c)}</span><b>${gs(v)}</b></div>
+      <div style="height:6px;background:var(--bg2);border-radius:4px;margin-top:4px"><div style="height:100%;width:${v / tc * 100}%;background:var(--grad);border-radius:4px"></div></div></div>`).join('')}</div>
+    <h2>Hoy, cómo te pagaron</h2>
+    <div class="card">${Object.entries(medios).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div class="kv"><span>${esc(c)}</span><b>${gs(v)}</b></div>`).join('')}</div>
+    <button class="btn wa full mt" data-a="wa">Enviar resumen del día por WhatsApp</button>`;
+  $$('[data-p]', main).forEach(b => b.onclick = () => { st.periodo = b.dataset.p; save(); render(); });
+  main.querySelector('[data-a=wa]').onclick = resumenWA;
+  bindBars(main);
+}
+
+/* ---------- acciones ---------- */
+function formMov(tipo){
+  const esIn = tipo === 'in';
+  let medio = 'Efectivo', foto = null;
+  const cats = ['Mercadería','Insumos','Combustible','Personal','Servicios','Otros'];
+  T.sheet(esIn ? 'Nuevo ingreso' : 'Nuevo gasto', `
+    <label class="f">Monto (Gs.)<input inputmode="numeric" data-gs id="fm" placeholder="0" autocomplete="off"></label>
+    <label class="f">${esIn ? 'Concepto' : 'En qué se gastó'}<input id="fc" placeholder="${esIn ? 'Venta mostrador' : 'Ej.: pago a proveedor'}" value="${esIn ? 'Venta mostrador' : ''}"></label>
+    ${esIn ? '' : `<label class="f">Categoría<select id="fcat">${cats.map(c => `<option>${c}</option>`).join('')}</select></label>`}
+    <div class="tiny">Medio de pago</div>
+    <div class="seg" id="fmed">${['Efectivo','Transferencia','Billetera','Tarjeta'].map((m, i) => `<button type="button" class="${i ? '' : 'on'}">${m}</button>`).join('')}</div>
+    ${esIn ? '' : `<label class="photo" id="fph"><div class="ph">📷</div><div><b style="color:#fff">Foto de la factura</b><br>Sacá una foto o elegí una imagen</div><input type="file" accept="image/*" capture="environment" hidden></label>`}
+    <button class="btn pri full big" id="fok">${esIn ? 'Guardar ingreso' : 'Guardar gasto'}</button>`, sh => {
+    const fm = $('#fm', sh); setTimeout(() => fm.focus(), 50);
+    $$('#fmed button', sh).forEach(b => b.onclick = () => { $$('#fmed button', sh).forEach(x => x.classList.remove('on')); b.classList.add('on'); medio = b.textContent; });
+    const ph = $('#fph', sh);
+    if (ph) $('input', ph).onchange = e => T.foto(e.target, url => { foto = url; ph.querySelector('.ph').outerHTML = `<img src="${url}" alt="Factura">`; ph.querySelector('b').textContent = 'Factura cargada'; });
+    $('#fok', sh).onclick = () => {
+      const monto = parse(fm.value); if (!monto) { T.toast('Poné el monto'); fm.focus(); return; }
+      const concepto = $('#fc', sh).value.trim() || (esIn ? 'Ingreso' : 'Gasto');
+      st.movs.push({ id: st.nextId++, tipo, concepto, monto, medio, hora: hora(), cat: esIn ? '' : $('#fcat', sh).value, foto });
+      save(); T.close(); render(); T.toast((esIn ? 'Ingreso' : 'Gasto') + ' de ' + gs(monto) + ' guardado');
+    };
+  });
+}
+
+function verMov(id){
+  const x = st.movs.find(m => m.id === id); if (!x) return;
+  const dueno = st.modo === 'dueno';
+  T.sheet(x.tipo === 'in' ? 'Ingreso' : 'Gasto', `
+    <div class="card">
+      <div class="kv"><span>Concepto</span><b>${esc(x.concepto)}</b></div>
+      <div class="kv"><span>Monto</span><b class="amt ${x.tipo}">${gs(x.monto)}</b></div>
+      <div class="kv"><span>Medio</span><b>${esc(x.medio)}</b></div>
+      <div class="kv"><span>Hora</span><b>${x.hora}</b></div>
+      ${x.cat ? `<div class="kv"><span>Categoría</span><b>${esc(x.cat)}</b></div>` : ''}
+    </div>
+    ${x.foto ? `<img src="${x.foto}" alt="Factura" style="width:100%;border-radius:12px;margin-top:12px">` : x.factura ? `<div class="notice">📎 Factura adjunta (en la demo no se muestra la imagen).</div>` : ''}
+    ${dueno && !st.cierre ? `<button class="btn full mt" id="del" style="color:var(--bad)">Borrar movimiento</button>` : ''}`, sh => {
+    const d = $('#del', sh); if (d) d.onclick = () => { st.movs = st.movs.filter(m => m.id !== id); save(); T.close(); render(); T.toast('Movimiento borrado'); };
+  });
+}
+
+function formPorPagar(){
+  let foto = null;
+  T.sheet('Factura a pagar', `
+    <label class="f">Proveedor o servicio<input id="pp" placeholder="Ej.: Distribuidora Central"></label>
+    <div class="grid2"><label class="f">Monto (Gs.)<input inputmode="numeric" data-gs id="pm"></label>
+    <label class="f">Vence el<input type="date" id="pv" value="${key(addDays(hoy(), 7))}"></label></div>
+    <label class="photo" id="fph"><div class="ph">📷</div><div><b style="color:#fff">Foto de la factura</b><br>Queda guardada con el pago</div><input type="file" accept="image/*" capture="environment" hidden></label>
+    <div class="tiny" style="margin-bottom:12px">Ventto te avisa unos días antes de que venza.</div>
+    <button class="btn pri full big" id="ok">Guardar</button>`, sh => {
+    const ph = $('#fph', sh);
+    $('input', ph).onchange = e => T.foto(e.target, url => { foto = url; ph.querySelector('.ph').outerHTML = `<img src="${url}" alt="Factura">`; ph.querySelector('b').textContent = 'Factura cargada'; });
+    $('#ok', sh).onclick = () => {
+      const prov = $('#pp', sh).value.trim(), monto = parse($('#pm', sh).value), vence = $('#pv', sh).value;
+      if (!prov || !monto || !vence) { T.toast('Completá proveedor, monto y vencimiento'); return; }
+      st.porPagar.push({ id: st.nextId++, prov, monto, vence, foto, pagado: false });
+      save(); T.close(); render(); T.toast('Factura guardada. Te avisamos antes del vencimiento.');
+    };
+  });
+}
+
+function pagar(id){
+  const p = st.porPagar.find(x => x.id === id); if (!p) return;
+  const v = venceTxt(p);
+  let medio = 'Transferencia';
+  T.sheet('Pagar factura', `
+    <div class="card"><div class="kv"><span>Proveedor</span><b>${esc(p.prov)}</b></div>
+    <div class="kv"><span>Monto</span><b>${gs(p.monto)}</b></div>
+    <div class="kv"><span>Vencimiento</span><b><span class="tag ${v.c}">${v.t}</span></b></div></div>
+    ${p.foto ? `<img src="${p.foto}" alt="Factura" style="width:100%;border-radius:12px;margin-top:12px">` : ''}
+    <div class="tiny mt">Pagar con</div>
+    <div class="seg" id="fmed">${['Transferencia','Efectivo'].map((m, i) => `<button type="button" class="${i ? '' : 'on'}">${m}</button>`).join('')}</div>
+    <button class="btn pri full big" id="ok" ${st.cierre ? 'disabled' : ''}>Marcar como pagado</button>
+    ${st.cierre ? '<div class="tiny mt">La caja de hoy ya está cerrada.</div>' : ''}`, sh => {
+    $$('#fmed button', sh).forEach(b => b.onclick = () => { $$('#fmed button', sh).forEach(x => x.classList.remove('on')); b.classList.add('on'); medio = b.textContent; });
+    $('#ok', sh).onclick = () => {
+      p.pagado = true;
+      st.movs.push({ id: st.nextId++, tipo: 'out', concepto: 'Pago ' + p.prov, monto: p.monto, medio, hora: hora(), cat: 'Servicios', factura: true });
+      save(); T.close(); render(); T.toast('Pago registrado en la caja');
+    };
+  });
+}
+
+function cerrarCaja(){
+  const t = totHoy(), dueno = st.modo === 'dueno';
+  if (st.cierre) {
+    const c = st.cierre;
+    T.sheet('Cierre de caja', `
+      <div class="card">
+        <div class="kv"><span>Hora de cierre</span><b>${c.hora}</b></div>
+        <div class="kv"><span>Esperado en efectivo</span><b>${gs(c.esperado)}</b></div>
+        <div class="kv"><span>Contado</span><b>${gs(c.contado)}</b></div>
+        <div class="kv tot"><span>Diferencia</span><b style="color:${c.dif === 0 ? 'var(--ok)' : c.dif > 0 ? 'var(--warn)' : 'var(--bad)'}">${c.dif > 0 ? '+' : ''}${gs(c.dif)}</b></div>
+      </div>
+      ${c.nota ? `<div class="notice">Nota del cajero: ${esc(c.nota)}</div>` : ''}
+      ${dueno ? `<button class="btn full mt" id="re">Reabrir caja</button>` : ''}`, sh => {
+      const re = $('#re', sh); if (re) re.onclick = () => { st.cierre = null; save(); T.close(); render(); T.toast('Caja reabierta'); };
+    });
+    return;
+  }
+  T.sheet('Cerrar caja', `
+    <div class="muted" style="margin-bottom:12px">Contá el efectivo del cajón y anotá el total. ${dueno ? '' : 'El monto esperado lo ve solo el dueño.'}</div>
+    ${dueno ? `<div class="card" style="margin-bottom:12px">
+      <div class="kv"><span>Fondo inicial</span><b>${gs(st.fondo)}</b></div>
+      <div class="kv"><span>+ Ingresos en efectivo</span><b class="amt in">${gs(t.efIn)}</b></div>
+      <div class="kv"><span>− Gastos en efectivo</span><b class="amt out">${gs(t.efOut)}</b></div>
+      <div class="kv tot"><span>Esperado</span><b>${gs(t.caja)}</b></div></div>` : ''}
+    <label class="f">Efectivo contado (Gs.)<input inputmode="numeric" data-gs id="cc" placeholder="0"></label>
+    <div id="dif" class="tiny" style="margin:-4px 0 12px"></div>
+    <label class="f">Nota (opcional)<input id="cn" placeholder="Ej.: faltó cambio de 5.000"></label>
+    <button class="btn pri full big" id="ok">Cerrar caja</button>`, sh => {
+    const cc = $('#cc', sh); setTimeout(() => cc.focus(), 50);
+    if (dueno) cc.addEventListener('input', () => { const d = parse(cc.value) - t.caja; $('#dif', sh).innerHTML = cc.value ? (d === 0 ? '✅ Cuadra justo' : (d > 0 ? 'Sobran ' : 'Faltan ') + gs(Math.abs(d))) : ''; });
+    $('#ok', sh).onclick = () => {
+      if (!cc.value) { T.toast('Anotá el efectivo contado'); cc.focus(); return; }
+      const contado = parse(cc.value);
+      st.cierre = { hora: hora(), esperado: t.caja, contado, dif: contado - t.caja, nota: $('#cn', sh).value.trim() };
+      save(); T.close(); render();
+      T.toast(st.cierre.dif === 0 ? 'Caja cerrada: cuadró justo' : 'Caja cerrada con diferencia de ' + gs(st.cierre.dif));
+    };
+  });
+}
+
+function resumenWA(){
+  const t = totHoy();
+  const venc = st.porPagar.filter(p => !p.pagado && venceTxt(p).c !== 'mut');
+  const txt = `*Resumen de caja · ${fechaCorta(hoy())}*\n` +
+    `Entró: ${gs(t.entro)}\nSalió: ${gs(t.salio)}\n*Ganancia del día: ${gs(t.gan)}*\n` +
+    `Saldo en caja: ${gs(t.caja)}\nMovimientos: ${st.movs.length}\n` +
+    (st.cierre ? `Cierre: ${st.cierre.hora} · ${st.cierre.dif === 0 ? 'cuadró justo' : 'diferencia ' + gs(st.cierre.dif)}\n` : 'Caja todavía abierta\n') +
+    (venc.length ? `\n⚠️ Por vencer: ${venc.map(p => p.prov + ' ' + gs(p.monto)).join('; ')}` : '') +
+    `\n\n_Enviado desde Ventto_`;
+  T.sheet('Resumen por WhatsApp', `<div class="wa-msg">${esc(txt).replace(/\*(.+?)\*/g, '<b>$1</b>').replace(/_(.+?)_/g, '<i>$1</i>')}</div>
+    <label class="f">Enviar a (celular)<input id="tel" inputmode="tel" value="0981 000 000"></label>
+    <button class="btn wa full big" id="ok">Abrir WhatsApp</button>
+    <div class="tiny mt">En la app real este resumen sale solo, todos los días a la hora que elijas.</div>`, sh => {
+    $('#ok', sh).onclick = () => { T.wa($('#tel', sh).value, txt); T.close(); };
+  });
+}
+
+render();
+})();
+</script>
+</body>
+</html>
