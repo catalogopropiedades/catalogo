@@ -61,6 +61,10 @@ create or replace view public.catalogo_publico with (security_invoker = false) a
 grant select on public.catalogo_publico to anon, authenticated;
 
 -- Permisos
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.propiedades to authenticated;
+grant select on public.equipo to authenticated;
+grant execute on function public.es_equipo() to anon, authenticated;
 alter table public.propiedades enable row level security;
 alter table public.equipo      enable row level security;
 

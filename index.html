@@ -429,7 +429,7 @@ async function cargarBase(){
   const c = window.TRIADA;
   if(!c || !c.url || c.url.startsWith('PEGAR')) return null;
   try{
-    const r = await fetch(c.url+'/rest/v1/catalogo_publico?select=*&order=orden.asc.nullsfirst,creado.desc', { headers:{ apikey:c.anonKey, Authorization:'Bearer '+c.anonKey } });
+    const r = await fetch(c.url+'/rest/v1/catalogo_publico?select=*&order=orden.asc.nullsfirst,creado.desc', { headers:{ apikey:c.anonKey } });
     if(!r.ok) return null;
     const d = await r.json(); return Array.isArray(d) && d.length ? d.map(desdeBase) : null;
   }catch(e){ return null; }
