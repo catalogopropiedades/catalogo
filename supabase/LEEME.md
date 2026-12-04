@@ -2,7 +2,7 @@
 
 1. **SQL Editor → New query:** pegá todo `schema.sql` y tocá Run. Después hacé lo mismo con `seed.sql` (carga las 53 propiedades).
 2. **Authentication → Sign In / Providers:** desactivá "Allow new users to sign up". Así solo entra quien vos agregues.
-3. **Authentication → Users → Add user → Create new user:** creá a Tobi, Marga y Carlos con su correo y una contraseña (marcá "Auto Confirm User").
+3. **Authentication → Users → Add user → Send invitation:** invitá a Tobi, Marga y Carlos con su correo. Entran al panel con un link que les llega por correo, sin contraseña.
 4. **SQL Editor:** habilitá a cada uno en el equipo (cambiá los correos):
 
 ```sql

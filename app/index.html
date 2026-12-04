@@ -65,11 +65,10 @@ label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bot
   <section id="vLogin" class="login hidden">
     <div class="eyebrow">3M Consultora</div>
     <h1>Panel de propiedades</h1>
-    <p class="muted">Entrá con el correo y la contraseña que te dio el administrador.</p>
+    <p class="muted">Escribí tu correo y te mandamos un link para entrar. No hace falta contraseña.</p>
     <form id="fLogin" class="card">
       <div><label for="email">Correo</label><input id="email" type="email" autocomplete="username" required></div>
-      <div><label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password" required></div>
-      <button class="primary" type="submit">Entrar</button>
+      <button class="primary" type="submit" id="bLogin">Mandarme el link</button>
       <div id="loginErr" class="warn"></div>
     </form>
   </section>
@@ -262,10 +261,12 @@ $('#fEdit').onsubmit = async ev => {
   await load(); show('vList');
 };
 $('#fLogin').onsubmit = async ev => {
-  ev.preventDefault(); $('#loginErr').textContent = '';
-  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value, password: $('#pass').value });
-  if (error) $('#loginErr').textContent = 'No pudimos entrar. Revisá el correo y la contraseña.'; else boot();
+  ev.preventDefault(); $('#loginErr').textContent = ''; $('#bLogin').disabled = true;
+  const { error } = await sb.auth.signInWithOtp({ email: $('#email').value.trim(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
+  $('#bLogin').disabled = false;
+  $('#loginErr').textContent = error ? 'No pudimos mandar el link. Revisá que el correo esté habilitado en el equipo.' : 'Listo: revisá tu correo y tocá el link para entrar.';
 };
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && !$('#vLogin').classList.contains('hidden')) boot(); });
 $('#bOut').onclick = async () => { await sb.auth.signOut(); show('vLogin'); };
 $('#bNew').onclick = () => edit(null);
 $('#bBack').onclick = $('#bCancel').onclick = () => show('vList');
