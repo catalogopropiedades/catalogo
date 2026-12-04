@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nomio · Personal</title>
+<meta name="description" content="Demo de Nomio, la app de personal y sueldos de Triada by 3M Consultora.">
+<meta name="theme-color" content="#070a16">
+<link rel="icon" href="../img/triada-icono-32.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun.css">
+<style>
+.reloj{text-align:center;padding:22px 10px 8px}
+.reloj b{display:block;font-family:var(--head);font-size:52px;font-weight:700;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.marcar{width:170px;height:170px;border-radius:50%;border:0;margin:14px auto 6px;display:grid;place-items:center;cursor:pointer;
+  background:var(--grad);color:#06101f;font-family:var(--head);font-weight:700;font-size:19px;box-shadow:0 0 0 10px rgba(34,211,238,.08),0 0 0 22px rgba(167,139,250,.06),0 16px 40px -10px rgba(34,211,238,.6)}
+.marcar:disabled{background:var(--card2);color:var(--tx2);box-shadow:none}
+.tk{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center;font-size:13px}
+.tk.on{background:var(--ok);border-color:var(--ok);color:#052e14}
+.tk.cur{border-color:var(--warn)}
+.recibo{background:#f8f9fc;color:#141b28;border-radius:14px;padding:18px 16px;font-size:14px}
+.recibo .kv{border-color:#e3e6ef}.recibo .kv span{color:#5a6380}
+.recibo h4{margin:0;font-family:var(--head);font-size:17px}
+.recibo .tiny{color:#6b7391}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script src="../comun.js"></script>
+<script>
+(function(){
+const {$, $$, esc, gs, parse, key, addDays, hoy, fechaCorta, hora, minutos, dm, ini} = T;
+const TOL = 10; // minutos de tolerancia
+const IPS = 0.09; // aporte del trabajador al IPS
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+function semilla(){
+  const E = (id, nombre, puesto, sueldo, horario, tel) => ({ id, nombre, puesto, sueldo, horario, tel });
+  const emps = [
+    E(1,'Carla Benítez','Caja',3200000,'08:00','0981 445 120'),
+    E(2,'José Ramírez','Depósito',2950000,'08:00','0982 330 617'),
+    E(3,'María Sosa','Ventas',3100000,'08:00','0984 712 905'),
+    E(4,'Luis Aquino','Reparto',3000000,'07:30','0971 228 340'),
+    E(5,'Pablo Ferreira','Ventas',2950000,'08:00','0985 663 201'),
+    E(6,'Ana Villalba','Administración',4200000,'08:00','0983 118 442'),
+    E(7,'Diego Cabrera','Depósito',2950000,'07:30','0991 507 263'),
+    E(8,'Rocío Duarte','Ventas',3100000,'13:00','0976 334 819'),
+    E(9,'Néstor Galeano','Reparto',3000000,'07:30','0981 990 154'),
+    E(10,'Liz Martínez','Caja',3200000,'13:00','0972 541 776'),
+  ];
+  const asis = {
+    1: { estado: 'presente', entrada: '07:55' },
+    2: { estado: 'tarde', entrada: '08:22' },
+    3: { estado: 'presente', entrada: '07:50' },
+    4: { estado: 'permiso', nota: 'permiso médico' },
+    5: { estado: 'ausente' },
+    6: { estado: 'presente', entrada: '07:58' },
+    7: { estado: 'presente', entrada: '07:24' },
+    8: { estado: 'pendiente' },
+    9: { estado: 'presente', entrada: '07:29' },
+    10: { estado: 'pendiente' },
+  };
+  const ya = new Date().getHours() >= 13;
+  if (ya) { asis[8] = { estado: 'presente', entrada: '12:54' }; asis[10] = { estado: 'presente', entrada: '12:58' }; }
+  const mes = { 1:{t:0,a:0},2:{t:4,a:1},3:{t:1,a:0},4:{t:0,a:0},5:{t:2,a:2},6:{t:0,a:0},7:{t:1,a:0},8:{t:3,a:0},9:{t:0,a:1},10:{t:0,a:0} };
+  const h = hoy(), d = n => key(addDays(h, -n));
+  const adelantos = [
+    { id: 1, emp: 2, monto: 500000, fecha: d(9) }, { id: 2, emp: 5, monto: 300000, fecha: d(6) },
+    { id: 3, emp: 3, monto: 400000, fecha: d(3) }, { id: 4, emp: 9, monto: 300000, fecha: d(1) },
+  ].filter(a => a.fecha.slice(0, 7) === key(h).slice(0, 7));
+  const pedidos = [{ id: 1, emp: 7, monto: 250000, motivo: 'Remedios para mi hijo', estado: 'pendiente' }];
+  const tareas = [
+    { id: 1, emp: 3, t: 'Inventario de góndola 3', e: 'hecha' },
+    { id: 2, emp: 2, t: 'Ordenar depósito de bebidas', e: 'hecha' },
+    { id: 3, emp: 1, t: 'Arqueo de caja chica', e: 'hecha' },
+    { id: 4, emp: 9, t: 'Reparto zona norte', e: 'curso' },
+    { id: 5, emp: 6, t: 'Pagar facturas de proveedores', e: 'pendiente' },
+    { id: 6, emp: 7, t: 'Recibir camión de harina (10:30)', e: 'pendiente' },
+    { id: 7, emp: 8, t: 'Armar vidriera de Navidad', e: 'pendiente' },
+  ];
+  return { modo: 'dueno', tab: 'hoy', yo: 3, emps, asis, mes, adelantos, pedidos, tareas, nextId: 100 };
+}
+
+const S = T.store('nomio', semilla);
+let st = S.get();
+const save = () => S.save();
+const emp = id => st.emps.find(e => e.id === id);
+const adelMes = id => st.adelantos.filter(a => a.emp === id).reduce((s, a) => s + a.monto, 0);
+const finMes = () => { const h = hoy(); return new Date(h.getFullYear(), h.getMonth() + 1, 0); };
+const EST = { presente: ['Presente','ok'], tarde: ['Tarde','warn'], permiso: ['Permiso','vi'], ausente: ['Ausente','bad'], pendiente: ['Sin marcar','mut'], salio: ['Salió','mut'] };
+function estadoDe(e){
+  const a = st.asis[e.id] || { estado: 'pendiente' };
+  if (a.estado === 'pendiente') {
+    const now = new Date(); const m = now.getHours() * 60 + now.getMinutes();
+    if (m > minutos(e.horario) + 60) return Object.assign({}, a, { estado: 'ausente', auto: true });
+  }
+  return a;
+}
+function liquidacion(e){
+  const m = st.mes[e.id] || { t: 0, a: 0 };
+  const a = estadoDe(e).estado === 'ausente' ? m.a + 1 : m.a;
+  const diario = Math.round(e.sueldo / 30);
+  const ips = Math.round(e.sueldo * IPS);
+  const desc = a * diario;
+  const adel = adelMes(e.id);
+  return { base: e.sueldo, ips, aus: a, desc, adel, tard: m.t + (estadoDe(e).estado === 'tarde' ? 1 : 0), neto: e.sueldo - ips - desc - adel };
+}
+
+const app = $('#app');
+function render(){
+  const dueno = st.modo === 'dueno';
+  app.innerHTML = '';
+  app.appendChild(T.barra(() => { st = S.reset(); render(); }));
+  const top = document.createElement('header'); top.className = 'top';
+  const est = st.emps.map(e => estadoDe(e).estado);
+  const pres = est.filter(x => x === 'presente' || x === 'tarde' || x === 'salio').length;
+  const tarde = est.filter(x => x === 'tarde').length;
+  const yo = emp(st.yo);
+  top.innerHTML = `
+    <div class="brand"><div><span class="wm">NOMIO</span><span class="sub">Personal</span></div>
+      <div class="modo" role="group" aria-label="Modo"><button data-modo="dueno" class="${dueno ? 'on' : ''}">Dueño</button><button data-modo="empleado" class="${!dueno ? 'on' : ''}">Empleado</button></div></div>
+    ${dueno ? `<div class="stats">
+      <div class="stat"><b>${pres} de ${st.emps.length}</b><span>Presentes hoy</span></div>
+      <div class="stat ${tarde ? 'bad' : 'ok'}"><b>${tarde}</b><span>${tarde === 1 ? 'Llegó tarde' : 'Llegaron tarde'}</span></div>
+      <div class="stat"><b>${gs(st.adelantos.reduce((s, a) => s + a.monto, 0))}</b><span>Adelantos del mes</span></div>
+      <div class="stat"><b>${dm(finMes())}</b><span>Próximo pago</span></div></div>`
+    : `<div class="row" style="margin-top:14px;gap:12px"><div class="av">${ini(yo.nombre)}</div><div style="flex:1"><b>${esc(yo.nombre)}</b><div class="tiny">${esc(yo.puesto)} · entra ${yo.horario}</div></div>
+      <select id="yo" aria-label="Ver como" style="background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:7px;font-size:13px">${st.emps.map(e => `<option value="${e.id}" ${e.id === st.yo ? 'selected' : ''}>${esc(e.nombre.split(' ')[0])}</option>`).join('')}</select></div>`}`;
+  app.appendChild(top);
+  $$('[data-modo]', top).forEach(b => b.onclick = () => { st.modo = b.dataset.modo; st.tab = st.modo === 'dueno' ? 'hoy' : 'marcar'; save(); render(); T.toast(st.modo === 'dueno' ? 'Modo dueño: ves a todo el equipo' : 'Modo empleado: cada uno ve lo suyo'); });
+  const sel = $('#yo', top); if (sel) sel.onchange = () => { st.yo = +sel.value; save(); render(); };
+
+  const main = document.createElement('main'); app.appendChild(main);
+  const tabs = dueno ? [['hoy','Personal hoy',T.icon.people],['tareas','Tareas',T.icon.check],['sueldos','Sueldos',T.icon.money]]
+                     : [['marcar','Marcar',T.icon.clock],['mistareas','Mis tareas',T.icon.check],['recibo','Mi recibo',T.icon.doc]];
+  if (!tabs.some(t => t[0] === st.tab)) st.tab = tabs[0][0];
+  ({ hoy: vHoy, tareas: vTareas, sueldos: vSueldos, marcar: vMarcar, mistareas: vMisTareas, recibo: vRecibo })[st.tab](main);
+
+  const nav = document.createElement('nav'); nav.className = 'nav';
+  nav.innerHTML = tabs.map(([k, l, i]) => `<button data-tab="${k}" class="${st.tab === k ? 'on' : ''}">${i}${l}</button>`).join('');
+  $$('[data-tab]', nav).forEach(b => b.onclick = () => { st.tab = b.dataset.tab; save(); render(); scrollTo(0, 0); });
+  app.appendChild(nav);
+}
+
+function itemEmp(e){
+  const a = estadoDe(e), [l, c] = EST[a.estado];
+  const det = a.estado === 'permiso' ? a.nota : a.entrada ? 'entró ' + a.entrada + (a.salida ? ' · salió ' + a.salida : '') : a.estado === 'ausente' ? 'sin marcar' : 'entra ' + e.horario;
+  return `<div class="item" data-e="${e.id}"><div class="av">${ini(e.nombre)}</div><div class="main"><div class="t">${esc(e.nombre)}</div><div class="s">${esc(e.puesto)} · ${esc(det)}</div></div><span class="tag ${c}">${l}</span></div>`;
+}
+function itemTarea(t, conNombre){
+  const e = emp(t.emp);
+  return `<div class="item" data-t="${t.id}"><div class="tk ${t.e === 'hecha' ? 'on' : t.e === 'curso' ? 'cur' : ''}">${t.e === 'hecha' ? '✓' : ''}</div>
+    <div class="main"><div class="t" style="${t.e === 'hecha' ? 'text-decoration:line-through;color:var(--tx2)' : ''}">${esc(t.t)}</div>${conNombre ? `<div class="s">${esc(e.nombre)}</div>` : ''}</div>
+    <span class="tag ${t.e === 'hecha' ? 'ok' : t.e === 'curso' ? 'warn' : 'mut'}">${t.e === 'hecha' ? 'Hecha' : t.e === 'curso' ? 'En curso' : 'Pendiente'}</span></div>`;
+}
+function bindTareas(root){
+  $$('[data-t]', root).forEach(el => el.onclick = () => {
+    const t = st.tareas.find(x => x.id === +el.dataset.t);
+    t.e = t.e === 'pendiente' ? 'curso' : t.e === 'curso' ? 'hecha' : 'pendiente';
+    save(); render(); T.toast(t.e === 'hecha' ? '✓ Tarea hecha' : t.e === 'curso' ? 'Tarea en curso' : 'Tarea pendiente');
+  });
+}
+
+/* ---------- dueño ---------- */
+function vHoy(main){
+  const orden = { tarde: 0, ausente: 1, pendiente: 2, permiso: 3, presente: 4, salio: 5 };
+  const lista = st.emps.slice().sort((a, b) => orden[estadoDe(a).estado] - orden[estadoDe(b).estado]);
+  const hechas = st.tareas.filter(t => t.e === 'hecha').length;
+  const ped = st.pedidos.filter(p => p.estado === 'pendiente');
+  main.innerHTML = `
+    <h1>Personal hoy</h1>
+    <div class="muted">${fechaCorta(hoy())} · marcación con el celular</div>
+    <div class="row mt"><button class="btn pri" data-a="marcar">Marcar entrada</button><button class="btn" data-a="adel">+ Adelanto</button><button class="btn" data-a="sueldos">Sueldos</button></div>
+    ${ped.map(p => `<div class="alert warn">💬 <b>${esc(emp(p.emp).nombre)}</b> pidió un adelanto de <b>${gs(p.monto)}</b> (${esc(p.motivo)}). <div class="row mt"><button class="btn sm pri" data-ok="${p.id}">Aprobar</button><button class="btn sm" data-no="${p.id}">Rechazar</button></div></div>`).join('')}
+    <h2>Equipo <small>tocá para ver la ficha</small></h2>
+    <div class="list">${lista.map(itemEmp).join('')}</div>
+    <h2>Tareas de hoy <small>${hechas} de ${st.tareas.length} hechas</small></h2>
+    <div class="list">${st.tareas.slice(0, 5).map(t => itemTarea(t, true)).join('')}</div>
+    ${st.tareas.length > 5 ? '<button class="btn full mt sm" data-a="vt">Ver todas las tareas</button>' : ''}`;
+  $('[data-a=marcar]', main).onclick = marcarManual;
+  $('[data-a=adel]', main).onclick = () => formAdelanto();
+  $('[data-a=sueldos]', main).onclick = () => { st.tab = 'sueldos'; render(); };
+  const vt = $('[data-a=vt]', main); if (vt) vt.onclick = () => { st.tab = 'tareas'; render(); };
+  $$('[data-ok]', main).forEach(b => b.onclick = () => { const p = st.pedidos.find(x => x.id === +b.dataset.ok); p.estado = 'aprobado'; st.adelantos.push({ id: st.nextId++, emp: p.emp, monto: p.monto, fecha: key(hoy()) }); save(); render(); T.toast('Adelanto aprobado: se descuenta del sueldo'); });
+  $$('[data-no]', main).forEach(b => b.onclick = () => { st.pedidos.find(x => x.id === +b.dataset.no).estado = 'rechazado'; save(); render(); T.toast('Pedido rechazado'); });
+  $$('[data-e]', main).forEach(el => el.onclick = () => ficha(+el.dataset.e));
+  bindTareas(main);
+}
+
+function vTareas(main){
+  main.innerHTML = `
+    <h1>Tareas del día</h1>
+    <div class="muted">Tocá una tarea para cambiar su estado</div>
+    <div class="row mt"><button class="btn pri" data-a="nueva">+ Nueva tarea</button></div>
+    ${st.emps.filter(e => st.tareas.some(t => t.emp === e.id)).map(e => `<h2>${esc(e.nombre)} <small>${esc(e.puesto)}</small></h2><div class="list">${st.tareas.filter(t => t.emp === e.id).map(t => itemTarea(t)).join('')}</div>`).join('')}`;
+  $('[data-a=nueva]', main).onclick = formTarea;
+  bindTareas(main);
+}
+
+function vSueldos(main){
+  const ls = st.emps.map(e => [e, liquidacion(e)]);
+  const total = ls.reduce((s, [, l]) => s + l.neto, 0);
+  const h = hoy();
+  main.innerHTML = `
+    <h1>Sueldos de ${MESES[h.getMonth()]}</h1>
+    <div class="muted">Se calcula solo: sueldo − IPS (9%) − ausencias − adelantos</div>
+    <div class="stats" style="margin:14px 0 4px">
+      <div class="stat"><b>${gs(total)}</b><span>A pagar el ${dm(finMes())}</span></div>
+      <div class="stat"><b>${gs(st.adelantos.reduce((s, a) => s + a.monto, 0))}</b><span>Ya adelantado</span></div></div>
+    <div class="row mt"><button class="btn pri" data-a="adel">+ Registrar adelanto</button></div>
+    <h2>Por persona <small>tocá para ver el recibo</small></h2>
+    <div class="list">${ls.map(([e, l]) => `<div class="item" data-r="${e.id}"><div class="av">${ini(e.nombre)}</div><div class="main"><div class="t">${esc(e.nombre)}</div>
+      <div class="s">${l.adel ? 'adelantos ' + T.num(l.adel) : 'sin adelantos'}${l.aus ? ' · ' + l.aus + (l.aus === 1 ? ' ausencia' : ' ausencias') : ''}${l.tard ? ' · ' + l.tard + ' tarde' : ''}</div></div><div class="amt">${gs(l.neto)}</div></div>`).join('')}</div>
+    <h2>Adelantos del mes</h2>
+    <div class="list">${st.adelantos.slice().reverse().map(a => `<div class="item"><div class="main"><div class="t">${esc(emp(a.emp).nombre)}</div><div class="s">${dm(a.fecha + 'T00:00:00')}</div></div><div class="amt out">− ${T.num(a.monto)}</div></div>`).join('') || '<div class="empty">Sin adelantos este mes.</div>'}</div>`;
+  $('[data-a=adel]', main).onclick = () => formAdelanto();
+  $$('[data-r]', main).forEach(el => el.onclick = () => T.sheet('Recibo de sueldo', recibo(emp(+el.dataset.r)) + `<button class="btn wa full big mt" id="wa">Enviar recibo por WhatsApp</button>`, sh => {
+    const e = emp(+el.dataset.r); $('#wa', sh).onclick = () => T.wa(e.tel, textoRecibo(e));
+  }));
+}
+
+/* ---------- empleado ---------- */
+function vMarcar(main){
+  const e = emp(st.yo), a = estadoDe(e);
+  const yaEntro = !!a.entrada, yaSalio = !!a.salida;
+  main.innerHTML = `
+    <div class="reloj"><b id="clk">${hora()}</b><div class="muted">${fechaCorta(hoy())} · tu horario: ${e.horario}</div></div>
+    <button class="marcar" id="mk" ${yaSalio || a.estado === 'permiso' ? 'disabled' : ''}>${a.estado === 'permiso' ? 'De permiso' : yaSalio ? 'Jornada<br>cerrada' : yaEntro ? 'Marcar<br>salida' : 'Marcar<br>entrada'}</button>
+    <div style="text-align:center" class="tiny">📍 Se guarda la hora y la ubicación del celular</div>
+    <div class="card mt">
+      <div class="kv"><span>Entrada</span><b>${a.entrada || '—'} ${a.estado === 'tarde' ? '<span class="tag warn">Tarde</span>' : a.entrada ? '<span class="tag ok">A tiempo</span>' : ''}</b></div>
+      <div class="kv"><span>Salida</span><b>${a.salida || '—'}</b></div>
+      <div class="kv"><span>Llegadas tarde este mes</span><b>${liquidacion(e).tard}</b></div>
+    </div>
+    <h2>Adelanto</h2>
+    ${st.pedidos.filter(p => p.emp === e.id).map(p => `<div class="notice">Pediste ${gs(p.monto)} · <b>${p.estado === 'pendiente' ? 'esperando aprobación' : p.estado}</b></div>`).join('')}
+    <button class="btn full mt" id="pa">Pedir un adelanto</button>`;
+  const clk = $('#clk', main); const iv = setInterval(() => { if (!document.body.contains(clk)) return clearInterval(iv); clk.textContent = hora(); }, 5000);
+  $('#mk', main).onclick = () => {
+    const ahora = hora();
+    if (!yaEntro) {
+      const tarde = minutos(ahora) > minutos(e.horario) + TOL;
+      st.asis[e.id] = { estado: tarde ? 'tarde' : 'presente', entrada: ahora };
+      T.toast(tarde ? `Entrada ${ahora} · llegaste tarde, se avisó al dueño` : `Entrada ${ahora} · ¡buen día!`);
+    } else { st.asis[e.id].salida = ahora; T.toast(`Salida ${ahora} · ¡hasta mañana!`); }
+    save(); render();
+  };
+  $('#pa', main).onclick = () => formAdelanto(e.id, true);
+}
+
+function vMisTareas(main){
+  const e = emp(st.yo), mias = st.tareas.filter(t => t.emp === e.id);
+  main.innerHTML = `<h1>Mis tareas</h1><div class="muted">${fechaCorta(hoy())} · tocá para marcar avance</div>
+    <div class="list mt">${mias.map(t => itemTarea(t)).join('') || '<div class="empty">No tenés tareas asignadas hoy.</div>'}</div>`;
+  bindTareas(main);
+}
+
+function vRecibo(main){
+  const e = emp(st.yo);
+  main.innerHTML = `<h1>Mi recibo</h1><div class="muted">Lo que vas a cobrar este mes, al día de hoy</div><div class="mt">${recibo(e)}</div>
+    <button class="btn wa full big mt" id="wa">Guardar en mi WhatsApp</button>`;
+  $('#wa', main).onclick = () => T.wa(e.tel, textoRecibo(e));
+}
+
+function recibo(e){
+  const l = liquidacion(e), h = hoy();
+  return `<div class="recibo"><h4>Recibo de sueldo</h4><div class="tiny">${MESES[h.getMonth()]} ${h.getFullYear()} · pago el ${dm(finMes())}</div>
+    <div style="margin:12px 0 6px"><b>${esc(e.nombre)}</b> · ${esc(e.puesto)}</div>
+    <div class="kv"><span>Sueldo</span><b>${gs(l.base)}</b></div>
+    <div class="kv"><span>IPS (9%)</span><b>− ${gs(l.ips)}</b></div>
+    <div class="kv"><span>Ausencias (${l.aus})</span><b>− ${gs(l.desc)}</b></div>
+    <div class="kv"><span>Adelantos</span><b>− ${gs(l.adel)}</b></div>
+    <div class="kv tot"><span>A cobrar</span><b>${gs(l.neto)}</b></div>
+    <div class="tiny" style="margin-top:8px">Llegadas tarde en el mes: ${l.tard}</div></div>`;
+}
+function textoRecibo(e){
+  const l = liquidacion(e), h = hoy();
+  return `*Recibo de sueldo · ${MESES[h.getMonth()]} ${h.getFullYear()}*\n${e.nombre} (${e.puesto})\n\nSueldo: ${gs(l.base)}\nIPS 9%: −${gs(l.ips)}\nAusencias (${l.aus}): −${gs(l.desc)}\nAdelantos: −${gs(l.adel)}\n*A cobrar: ${gs(l.neto)}*\n\n_Enviado desde Nomio_`;
+}
+
+/* ---------- formularios ---------- */
+function ficha(id){
+  const e = emp(id), a = estadoDe(e), l = liquidacion(e);
+  T.sheet(e.nombre, `
+    <div class="card">
+      <div class="kv"><span>Puesto</span><b>${esc(e.puesto)}</b></div>
+      <div class="kv"><span>Horario de entrada</span><b>${e.horario}</b></div>
+      <div class="kv"><span>Hoy</span><b><span class="tag ${EST[a.estado][1]}">${EST[a.estado][0]}</span> ${a.entrada || ''}</b></div>
+      <div class="kv"><span>Tarde este mes</span><b>${l.tard}</b></div>
+      <div class="kv"><span>Ausencias este mes</span><b>${l.aus}</b></div>
+      <div class="kv"><span>Adelantos este mes</span><b>${gs(l.adel)}</b></div>
+      <div class="kv"><span>Celular</span><b>${esc(e.tel)}</b></div>
+    </div>
+    <div class="tiny mt">Cambiar estado de hoy</div>
+    <div class="seg" id="es">${['presente','tarde','permiso','ausente'].map(k => `<button type="button" data-k="${k}" class="${a.estado === k ? 'on' : ''}">${EST[k][0]}</button>`).join('')}</div>
+    <div class="row"><button class="btn" id="ad" style="flex:1">+ Adelanto</button><button class="btn" id="ta" style="flex:1">+ Tarea</button><button class="btn wa" id="wa" style="flex:1">WhatsApp</button></div>`, sh => {
+    $$('#es button', sh).forEach(b => b.onclick = () => {
+      const k = b.dataset.k; const prev = st.asis[e.id] || {};
+      st.asis[e.id] = { estado: k, entrada: (k === 'presente' || k === 'tarde') ? (prev.entrada || hora()) : undefined, nota: k === 'permiso' ? 'permiso' : undefined };
+      save(); T.close(); render(); T.toast(e.nombre.split(' ')[0] + ': ' + EST[k][0].toLowerCase());
+    });
+    $('#ad', sh).onclick = () => formAdelanto(e.id);
+    $('#ta', sh).onclick = () => formTarea(e.id);
+    $('#wa', sh).onclick = () => T.wa(e.tel, `Hola ${e.nombre.split(' ')[0]}, `);
+  });
+}
+
+function marcarManual(){
+  const pend = st.emps.filter(e => !st.asis[e.id] || !st.asis[e.id].entrada).filter(e => estadoDe(e).estado !== 'permiso');
+  T.sheet('Marcar entrada', `
+    <div class="muted" style="margin-bottom:12px">Cada empleado marca desde su celular (modo empleado). Si alguien no puede, lo marcás vos acá.</div>
+    <div class="list">${pend.map(e => `<div class="item" data-m="${e.id}"><div class="av">${ini(e.nombre)}</div><div class="main"><div class="t">${esc(e.nombre)}</div><div class="s">entra ${e.horario}</div></div><button class="btn sm pri">Marcar ${hora()}</button></div>`).join('') || '<div class="empty">Ya marcaron todos.</div>'}</div>`, sh => {
+    $$('[data-m]', sh).forEach(el => el.onclick = () => {
+      const e = emp(+el.dataset.m), ahora = hora(), tarde = minutos(ahora) > minutos(e.horario) + TOL;
+      st.asis[e.id] = { estado: tarde ? 'tarde' : 'presente', entrada: ahora };
+      save(); T.close(); render(); T.toast(`${e.nombre.split(' ')[0]} entró ${ahora}${tarde ? ' (tarde)' : ''}`);
+    });
+  });
+}
+
+function formAdelanto(empId, esPedido){
+  T.sheet(esPedido ? 'Pedir adelanto' : 'Registrar adelanto', `
+    ${esPedido ? '' : `<label class="f">Empleado<select id="em">${st.emps.map(e => `<option value="${e.id}" ${e.id === empId ? 'selected' : ''}>${esc(e.nombre)}</option>`).join('')}</select></label>`}
+    <label class="f">Monto (Gs.)<input id="mo" inputmode="numeric" data-gs placeholder="0"></label>
+    ${esPedido ? '<label class="f">Motivo<input id="mt" placeholder="Opcional"></label>' : ''}
+    <div class="tiny" id="info" style="margin-bottom:12px"></div>
+    <button class="btn pri full big" id="ok">${esPedido ? 'Enviar pedido al dueño' : 'Guardar adelanto'}</button>`, sh => {
+    const sel = $('#em', sh), info = $('#info', sh);
+    const upd = () => { const e = emp(esPedido ? empId : +sel.value), l = liquidacion(e); info.textContent = `${e.nombre.split(' ')[0]} lleva ${gs(l.adel)} adelantado. Le quedarían ${gs(l.neto)} a cobrar.`; };
+    upd(); if (sel) sel.onchange = upd;
+    setTimeout(() => $('#mo', sh).focus(), 50);
+    $('#ok', sh).onclick = () => {
+      const monto = parse($('#mo', sh).value); if (!monto) { T.toast('Poné el monto'); return; }
+      if (esPedido) { st.pedidos.push({ id: st.nextId++, emp: empId, monto, motivo: $('#mt', sh).value.trim() || 'sin motivo', estado: 'pendiente' }); T.toast('Pedido enviado. Te avisamos cuando lo aprueben.'); }
+      else { st.adelantos.push({ id: st.nextId++, emp: +sel.value, monto, fecha: key(hoy()) }); T.toast('Adelanto registrado: se descuenta solo del sueldo'); }
+      save(); T.close(); render();
+    };
+  });
+}
+
+function formTarea(empId){
+  T.sheet('Nueva tarea', `
+    <label class="f">Tarea<input id="tt" placeholder="Ej.: limpiar heladeras"></label>
+    <label class="f">Para<select id="em">${st.emps.map(e => `<option value="${e.id}" ${e.id === empId ? 'selected' : ''}>${esc(e.nombre)} · ${esc(e.puesto)}</option>`).join('')}</select></label>
+    <button class="btn pri full big" id="ok">Asignar</button>`, sh => {
+    setTimeout(() => $('#tt', sh).focus(), 50);
+    $('#ok', sh).onclick = () => {
+      const t = $('#tt', sh).value.trim(); if (!t) { T.toast('Escribí la tarea'); return; }
+      st.tareas.push({ id: st.nextId++, emp: +$('#em', sh).value, t, e: 'pendiente' });
+      save(); T.close(); render(); T.toast('Tarea asignada. Le llega al celular.');
+    };
+  });
+}
+
+render();
+})();
+</script>
+</body>
+</html>

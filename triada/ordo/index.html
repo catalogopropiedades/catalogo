@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ordo · Pedidos y presupuestos</title>
+<meta name="description" content="Demo de Ordo, la app de pedidos y presupuestos de Triada by 3M Consultora.">
+<meta name="theme-color" content="#070a16">
+<link rel="icon" href="../img/triada-icono-32.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun.css">
+<style>
+.steps{display:flex;gap:4px;margin:14px 0 6px}
+.steps div{flex:1;height:5px;border-radius:4px;background:var(--line2)}
+.steps div.on{background:var(--grad)}
+.steps-l{display:flex;justify-content:space-between;font-size:10.5px;color:var(--tx3);margin-bottom:14px}
+.steps-l span.on{color:#fff;font-weight:600}
+.hora{font-family:var(--head);font-weight:700;font-size:15px;width:48px;flex:none;color:#cfe9ff}
+.lines .ln{display:grid;grid-template-columns:1fr 54px 96px 28px;gap:6px;margin-bottom:6px}
+.lines input{width:100%;background:var(--card);border:1px solid var(--line2);border-radius:9px;padding:9px;font-size:15px;color:var(--tx);min-width:0}
+.lines button{background:none;border:0;color:var(--tx3);font-size:18px;cursor:pointer}
+.ruta{border-left:2px dashed var(--line2);margin-left:23px;padding-left:0}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script src="../comun.js"></script>
+<script>
+(function(){
+const {$, $$, esc, gs, parse, key, addDays, hoy, fechaCorta, hora, minutos, dm} = T;
+
+const EST = ['nuevo','preparando','listo','camino','entregado'];
+const EST_L = { nuevo: 'Nuevo', preparando: 'Preparando', listo: 'Listo', camino: 'En camino', entregado: 'Entregado' };
+const EST_C = { nuevo: 'info', preparando: 'warn', listo: 'vi', camino: 'info', entregado: 'ok' };
+
+function semilla(){
+  const h = key(hoy()), m = key(addDays(hoy(), 1));
+  const P = (id, cliente, tel, det, total, hr, estado, entrega, dir, extra) => Object.assign({ id, cliente, tel, det, total, hora: hr, fecha: h, estado, entrega, dir: dir || '', pagado: estado === 'entregado' }, extra || {});
+  const pedidos = [
+    P(1039,'Martín Rojas','0982 341 220','2 cubiertas moto 90/90-18',540000,T.rel(-330),'entregado','retiro'),
+    P(1040,'Lomitería El Tío','0971 552 118','30 kg papa, 10 kg cebolla',410000,T.rel(-280),'entregado','envio','Av. Mcal. López 2140, Asunción'),
+    P(1041,'Panadería Santa Rosa','0985 100 774','6 bolsas harina 000',780000,T.rel(-220),'entregado','envio','Ruta 2 km 18, Capiatá'),
+    P(1042,'Ferretería Central','0981 224 509','12 bolsas cemento, 3 varillas 10 mm',890000,T.rel(-50),'preparando','envio','Mcal. Estigarribia 455, San Lorenzo'),
+    P(1043,'Laura Giménez','0984 778 302','Torta 2 kg + 50 bocaditos',320000,T.rel(40),'listo','retiro'),
+    P(1044,'Almacén Don Pedro','0991 663 415','20 cajas gaseosa 2 L',1200000,T.rel(95),'nuevo','envio','Sargento Silva 1180, Fernando de la Mora'),
+    P(1045,'Colegio San José','0981 902 337','80 remeras estampadas',2400000,T.rel(60),'listo','envio','Avda. España 1250, Asunción'),
+    P(1046,'Sofía Benítez','0976 410 882','Arreglo floral grande',185000,T.rel(150),'preparando','envio','Tte. Fariña 890, Asunción'),
+    P(1047,'Estudio Jurídico Ortiz','0983 225 641','10 resmas A4, 4 tóner',1350000,T.rel(180),'nuevo','envio','25 de Mayo 760, Asunción'),
+    P(1048,'Hugo Ayala','0985 318 990','Kit embrague Honda CG',395000,T.rel(25),'camino','envio','Las Residentas 330, Luque'),
+    P(1049,'Club Olimpia Juniors','0972 610 004','25 camisetas sublimadas',1625000,'10:00','nuevo','retiro','',{fecha: m}),
+  ];
+  const presupuestos = [
+    { id: 'P-118', cliente: 'Constructora Itá', tel: '0981 556 203', fecha: key(addDays(hoy(), -2)), estado: 'pendiente',
+      items: [{ d: 'Bolsa de cemento 50 kg', c: 120, p: 58000 }, { d: 'Varilla 10 mm x 12 m', c: 60, p: 72000 }, { d: 'Arena lavada (m³)', c: 8, p: 210000 }] },
+    { id: 'P-119', cliente: 'Escuela Básica N° 412', tel: '0984 220 117', fecha: key(addDays(hoy(), -1)), estado: 'pendiente',
+      items: [{ d: 'Remera estampada 1 color', c: 150, p: 42000 }, { d: 'Gorra bordada', c: 150, p: 35000 }] },
+    { id: 'P-120', cliente: 'Cumpleaños Valentina', tel: '0971 880 455', fecha: key(hoy()), estado: 'pendiente',
+      items: [{ d: 'Torta 3 kg', c: 1, p: 290000 }, { d: 'Bocaditos salados (cien)', c: 2, p: 160000 }, { d: 'Chipitas (kg)', c: 3, p: 45000 }] },
+    { id: 'P-117', cliente: 'Ferretería Central', tel: '0981 224 509', fecha: key(addDays(hoy(), -3)), estado: 'aceptado', pedido: 1042,
+      items: [{ d: 'Bolsa de cemento 50 kg', c: 12, p: 58000 }, { d: 'Varilla 10 mm x 12 m', c: 3, p: 64000 }] },
+  ];
+  return { modo: 'oficina', tab: 'pedidos', filtro: 'todos', pedidos, presupuestos, nextId: 1050, nextP: 121, aviso: null };
+}
+
+const S = T.store('ordo', semilla);
+let st = S.get();
+const save = () => S.save();
+const totP = p => p.items.reduce((a, x) => a + x.c * x.p, 0);
+const ahoraMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const deHoy = () => st.pedidos.filter(p => p.fecha === key(hoy()));
+const atrasado = p => p.fecha === key(hoy()) && p.estado !== 'entregado' && minutos(p.hora) < ahoraMin() && !(p.estado === 'camino' && minutos(p.hora) + 30 > ahoraMin());
+
+function msgCliente(p){
+  const nom = p.cliente.split(' ')[0];
+  return {
+    nuevo: `Hola ${nom}, recibimos tu pedido #${p.id} (${p.det}). Te avisamos cuando esté listo.`,
+    preparando: `Hola ${nom}, ya estamos preparando tu pedido #${p.id}.`,
+    listo: p.entrega === 'retiro' ? `Hola ${nom}, tu pedido #${p.id} está listo para retirar.` : `Hola ${nom}, tu pedido #${p.id} está listo y sale en breve.`,
+    camino: `Hola ${nom}, tu pedido #${p.id} ya está en camino. Llega aprox. a las ${p.hora}.`,
+    entregado: `Hola ${nom}, entregamos tu pedido #${p.id}. ¡Gracias por tu compra!`
+  }[p.estado];
+}
+
+const app = $('#app');
+function render(){
+  const ofi = st.modo === 'oficina';
+  const hp = deHoy();
+  app.innerHTML = '';
+  app.appendChild(T.barra(() => { st = S.reset(); render(); }));
+  const top = document.createElement('header'); top.className = 'top';
+  const porEntregar = hp.filter(p => p.estado !== 'entregado').length;
+  const atr = hp.filter(atrasado).length;
+  top.innerHTML = `
+    <div class="brand"><div><span class="wm">ORDO</span><span class="sub">Pedidos y presupuestos</span></div>
+      <div class="modo" role="group" aria-label="Modo"><button data-modo="oficina" class="${ofi ? 'on' : ''}">Oficina</button><button data-modo="reparto" class="${!ofi ? 'on' : ''}">Reparto</button></div></div>
+    ${ofi ? `<div class="stats">
+      <div class="stat"><b>${hp.length}</b><span>Pedidos de hoy</span></div>
+      <div class="stat"><b>${gs(hp.reduce((a, p) => a + p.total, 0))}</b><span>Total vendido</span></div>
+      <div class="stat"><b>${porEntregar}</b><span>Por entregar</span></div>
+      <div class="stat ${atr ? 'bad' : 'ok'}"><b>${atr}</b><span>${atr === 1 ? 'Atrasado' : 'Atrasados'}</span></div></div>`
+    : `<div class="stats">
+      <div class="stat"><b>${hp.filter(p => p.entrega === 'envio' && ['listo','camino'].includes(p.estado)).length}</b><span>Para llevar ahora</span></div>
+      <div class="stat ok"><b>${hp.filter(p => p.entrega === 'envio' && p.estado === 'entregado').length}</b><span>Entregados hoy</span></div></div>`}`;
+  app.appendChild(top);
+  $$('[data-modo]', top).forEach(b => b.onclick = () => { st.modo = b.dataset.modo; st.tab = st.modo === 'oficina' ? 'pedidos' : 'ruta'; save(); render(); T.toast(st.modo === 'oficina' ? 'Modo oficina' : 'Modo reparto: solo tus entregas'); });
+
+  const main = document.createElement('main'); app.appendChild(main);
+  if (!ofi) vistaReparto(main);
+  else if (st.tab === 'pedidos') vistaPedidos(main);
+  else if (st.tab === 'entregas') vistaEntregas(main);
+  else vistaPresupuestos(main);
+
+  if (st.aviso) {
+    const a = document.createElement('div'); a.className = 'notice';
+    a.innerHTML = `💬 <b>Aviso automático:</b> “${esc(st.aviso.txt)}” <a href="#" data-wa>Enviar por WhatsApp</a>`;
+    main.appendChild(a);
+    $('[data-wa]', a).onclick = e => { e.preventDefault(); T.wa(st.aviso.tel, st.aviso.txt); };
+  }
+
+  if (ofi) {
+    const nav = document.createElement('nav'); nav.className = 'nav';
+    nav.innerHTML = [['pedidos','Pedidos',T.icon.lista],['entregas','Entregas del día',T.icon.truck],['presupuestos','Presupuestos',T.icon.doc]]
+      .map(([k, l, i]) => `<button data-tab="${k}" class="${st.tab === k ? 'on' : ''}">${i}${l}</button>`).join('');
+    $$('[data-tab]', nav).forEach(b => b.onclick = () => { st.tab = b.dataset.tab; save(); render(); scrollTo(0, 0); });
+    app.appendChild(nav);
+  }
+}
+
+function itemPed(p, conHora){
+  const atr = atrasado(p);
+  const cuando = p.fecha === key(hoy()) ? p.hora : fechaCorta(p.fecha + 'T00:00:00') + ' ' + p.hora;
+  return `<div class="item" data-p="${p.id}">${conHora ? `<div class="hora">${p.hora}</div>` : ''}
+    <div class="main"><div class="t">${esc(p.cliente)}</div><div class="s">#${p.id} · ${esc(p.det)}${conHora ? '' : ' · ' + cuando}</div>
+    ${conHora ? `<div class="s">${p.entrega === 'envio' ? '🛵 ' + esc(p.dir) : '🏪 Retira en local'}</div>` : ''}</div>
+    <span class="tag ${atr ? 'bad' : EST_C[p.estado]}">${atr ? 'Atrasado' : EST_L[p.estado]}</span></div>`;
+}
+
+function vistaPedidos(main){
+  const todos = st.pedidos.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  const filtros = [['todos','Todos'],['nuevo','Nuevos'],['preparando','Preparando'],['listo','Listos'],['camino','En camino'],['entregado','Entregados']];
+  const cnt = f => f === 'todos' ? todos.length : todos.filter(p => p.estado === f).length;
+  let lista = st.filtro === 'todos' ? todos : todos.filter(p => p.estado === st.filtro);
+  if (st.filtro === 'todos') lista = lista.filter(p => p.estado !== 'entregado').concat(lista.filter(p => p.estado === 'entregado'));
+  main.innerHTML = `
+    <h1>Pedidos</h1>
+    <div class="muted">${fechaCorta(hoy())} · ordenados por hora de entrega</div>
+    <div class="row mt"><button class="btn pri" data-a="nuevo">+ Nuevo pedido</button><button class="btn" data-a="pres">Presupuesto</button></div>
+    <div class="chips">${filtros.map(([k, l]) => `<button class="chip ${st.filtro === k ? 'on' : ''}" data-f="${k}">${l}<span class="n">${cnt(k)}</span></button>`).join('')}</div>
+    <div class="list">${lista.map(p => itemPed(p)).join('') || '<div class="empty">No hay pedidos en este estado.</div>'}</div>`;
+  $('[data-a=nuevo]', main).onclick = () => formPedido();
+  $('[data-a=pres]', main).onclick = () => formPres();
+  $$('[data-f]', main).forEach(b => b.onclick = () => { st.filtro = b.dataset.f; save(); render(); });
+  $$('[data-p]', main).forEach(el => el.onclick = () => verPedido(+el.dataset.p));
+}
+
+function vistaEntregas(main){
+  const hp = deHoy().sort((a, b) => a.hora.localeCompare(b.hora));
+  const pend = hp.filter(p => p.estado !== 'entregado'), hechas = hp.filter(p => p.estado === 'entregado');
+  main.innerHTML = `
+    <h1>Entregas del día</h1>
+    <div class="muted">${fechaCorta(hoy())} · ${pend.length} pendientes · ${hechas.length} entregadas</div>
+    <h2>Pendientes <small>por hora</small></h2>
+    <div class="list">${pend.map(p => itemPed(p, true)).join('') || '<div class="empty">¡Todo entregado!</div>'}</div>
+    <h2>Entregadas</h2>
+    <div class="list">${hechas.map(p => itemPed(p, true)).join('') || '<div class="empty">Todavía ninguna.</div>'}</div>
+    <h2>Mañana</h2>
+    <div class="list">${st.pedidos.filter(p => p.fecha === key(addDays(hoy(), 1))).map(p => itemPed(p, true)).join('') || '<div class="empty">Sin pedidos para mañana.</div>'}</div>`;
+  $$('[data-p]', main).forEach(el => el.onclick = () => verPedido(+el.dataset.p));
+}
+
+function vistaReparto(main){
+  const hp = deHoy().filter(p => p.entrega === 'envio').sort((a, b) => a.hora.localeCompare(b.hora));
+  const ruta = hp.filter(p => ['listo','camino'].includes(p.estado));
+  const prox = hp.filter(p => ['nuevo','preparando'].includes(p.estado));
+  main.innerHTML = `
+    <h1>Mi reparto</h1>
+    <div class="muted">${fechaCorta(hoy())} · solo ves lo que tenés que llevar</div>
+    <h2>Para llevar <small>${ruta.length}</small></h2>
+    ${ruta.map(p => `<div class="card" style="margin-bottom:10px">
+      <div class="row" style="justify-content:space-between"><b style="font-family:var(--head);font-size:17px">${p.hora} · ${esc(p.cliente)}</b><span class="tag ${atrasado(p) ? 'bad' : EST_C[p.estado]}">${atrasado(p) ? 'Atrasado' : EST_L[p.estado]}</span></div>
+      <div class="muted" style="margin:6px 0">#${p.id} · ${esc(p.det)}</div>
+      <div style="font-size:14px">📍 ${esc(p.dir)}</div>
+      <div style="font-size:14px;margin-top:4px">💵 ${p.pagado ? 'Ya pagado' : 'Cobrar ' + gs(p.total)}</div>
+      <div class="row mt">
+        ${p.estado === 'listo' ? `<button class="btn pri" data-salgo="${p.id}">Salgo ahora</button>` : `<button class="btn pri" data-ent="${p.id}">✓ Entregado</button>`}
+        <a class="btn sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.dir)}" target="_blank" rel="noopener">Mapa</a>
+        <a class="btn sm" href="tel:${p.tel.replace(/\D/g, '')}">Llamar</a>
+      </div></div>`).join('') || '<div class="card empty">No hay nada listo para llevar.</div>'}
+    <h2>Se están preparando <small>${prox.length}</small></h2>
+    <div class="list">${prox.map(p => `<div class="item"><div class="hora">${p.hora}</div><div class="main"><div class="t">${esc(p.cliente)}</div><div class="s">${esc(p.dir)}</div></div><span class="tag ${EST_C[p.estado]}">${EST_L[p.estado]}</span></div>`).join('') || '<div class="empty">Nada en preparación.</div>'}</div>`;
+  $$('[data-salgo]', main).forEach(b => b.onclick = () => cambiar(+b.dataset.salgo, 'camino'));
+  $$('[data-ent]', main).forEach(b => b.onclick = () => { const p = st.pedidos.find(x => x.id === +b.dataset.ent); p.pagado = true; cambiar(p.id, 'entregado'); });
+}
+
+function vistaPresupuestos(main){
+  const pend = st.presupuestos.filter(p => p.estado === 'pendiente'), ac = st.presupuestos.filter(p => p.estado !== 'pendiente');
+  const it = p => `<div class="item" data-pr="${p.id}"><div class="main"><div class="t">${esc(p.cliente)}</div><div class="s">${p.id} · ${p.items.length} ${p.items.length === 1 ? 'ítem' : 'ítems'} · ${dm(p.fecha + 'T00:00:00')}</div></div>
+    <div style="text-align:right"><div class="amt">${gs(totP(p))}</div>${p.estado === 'aceptado' ? `<span class="tag ok">Pedido #${p.pedido}</span>` : ''}</div></div>`;
+  main.innerHTML = `
+    <h1>Presupuestos</h1>
+    <div class="muted">Se mandan por WhatsApp y, si el cliente acepta, pasan a pedido en un toque</div>
+    <div class="row mt"><button class="btn pri" data-a="pres">+ Nuevo presupuesto</button></div>
+    <h2>Esperando respuesta <small>${gs(pend.reduce((a, p) => a + totP(p), 0))}</small></h2>
+    <div class="list">${pend.map(it).join('') || '<div class="empty">Sin presupuestos pendientes.</div>'}</div>
+    <h2>Aceptados</h2>
+    <div class="list">${ac.map(it).join('') || '<div class="empty">Todavía ninguno.</div>'}</div>`;
+  $('[data-a=pres]', main).onclick = () => formPres();
+  $$('[data-pr]', main).forEach(el => el.onclick = () => verPres(el.dataset.pr));
+}
+
+/* ---------- acciones ---------- */
+function cambiar(id, estado){
+  const p = st.pedidos.find(x => x.id === id); if (!p) return;
+  p.estado = estado;
+  st.aviso = { txt: msgCliente(p), tel: p.tel };
+  save(); T.close(); render();
+  T.toast(`#${p.id} → ${EST_L[estado]}. Aviso listo para el cliente.`);
+}
+
+function verPedido(id){
+  const p = st.pedidos.find(x => x.id === id); if (!p) return;
+  const i = EST.indexOf(p.estado), sig = EST[i + 1];
+  const atr = atrasado(p);
+  T.sheet(`Pedido #${p.id}`, `
+    <div class="row" style="justify-content:space-between"><b style="font-size:17px">${esc(p.cliente)}</b><span class="tag ${atr ? 'bad' : EST_C[p.estado]}">${atr ? 'Atrasado' : EST_L[p.estado]}</span></div>
+    <div class="steps">${EST.map((e, j) => `<div class="${j <= i ? 'on' : ''}"></div>`).join('')}</div>
+    <div class="steps-l">${EST.map(e => `<span class="${e === p.estado ? 'on' : ''}">${EST_L[e]}</span>`).join('')}</div>
+    <div class="card">
+      <div class="kv"><span>Qué pidió</span><b style="text-align:right">${esc(p.det)}</b></div>
+      <div class="kv"><span>Total</span><b>${gs(p.total)} ${p.pagado ? '<span class="tag ok">Pagado</span>' : '<span class="tag warn">A cobrar</span>'}</b></div>
+      <div class="kv"><span>Para cuándo</span><b>${p.fecha === key(hoy()) ? 'Hoy' : fechaCorta(p.fecha + 'T00:00:00')} · ${p.hora}</b></div>
+      <div class="kv"><span>Entrega</span><b style="text-align:right">${p.entrega === 'envio' ? esc(p.dir) : 'Retira en el local'}</b></div>
+      <div class="kv"><span>Teléfono</span><b>${esc(p.tel)}</b></div>
+    </div>
+    ${sig ? `<button class="btn pri full big mt" id="sig">Pasar a “${EST_L[sig]}”</button>` : ''}
+    <div class="row mt">
+      <button class="btn wa" id="wa" style="flex:1">Avisar por WhatsApp</button>
+      ${!p.pagado ? '<button class="btn" id="pag">Marcar pagado</button>' : ''}
+    </div>
+    ${i > 0 ? '<button class="btn full mt sm" id="ant" style="color:var(--tx3)">Volver al estado anterior</button>' : ''}`, sh => {
+    const s = $('#sig', sh); if (s) s.onclick = () => { if (sig === 'entregado') p.pagado = true; cambiar(p.id, sig); };
+    const a = $('#ant', sh); if (a) a.onclick = () => { p.estado = EST[i - 1]; save(); T.close(); render(); };
+    const pg = $('#pag', sh); if (pg) pg.onclick = () => { p.pagado = true; save(); T.close(); render(); T.toast('Pago registrado'); };
+    $('#wa', sh).onclick = () => T.wa(p.tel, msgCliente(p));
+  });
+}
+
+function formPedido(pre){
+  let entrega = 'envio';
+  const hs = new Date(); hs.setMinutes(0); hs.setHours(Math.min(hs.getHours() + 2, 20));
+  T.sheet(pre ? `Convertir ${pre.id} en pedido` : 'Nuevo pedido', `
+    <label class="f">Cliente<input id="c" value="${pre ? esc(pre.cliente) : ''}" placeholder="Nombre o negocio"></label>
+    <label class="f">Celular<input id="tel" inputmode="tel" value="${pre ? esc(pre.tel) : ''}" placeholder="09xx xxx xxx"></label>
+    <label class="f">Qué pidió<input id="det" value="${pre ? esc(pre.items.map(x => x.c + ' ' + x.d).join(', ')) : ''}" placeholder="Ej.: 20 cajas gaseosa 2 L"></label>
+    <div class="grid2"><label class="f">Total (Gs.)<input id="tot" inputmode="numeric" data-gs value="${pre ? T.num(totP(pre)) : ''}"></label>
+    <label class="f">Hora de entrega<input id="hr" type="time" value="${hora(hs)}"></label></div>
+    <div class="tiny">Entrega</div>
+    <div class="seg" id="ent"><button type="button" class="on" data-v="envio">🛵 Envío</button><button type="button" data-v="retiro">🏪 Retira</button></div>
+    <label class="f" id="dirw">Dirección<input id="dir" placeholder="Calle, número, ciudad"></label>
+    <button class="btn pri full big" id="ok">Guardar pedido</button>`, sh => {
+    $$('#ent button', sh).forEach(b => b.onclick = () => { $$('#ent button', sh).forEach(x => x.classList.remove('on')); b.classList.add('on'); entrega = b.dataset.v; $('#dirw', sh).style.display = entrega === 'envio' ? '' : 'none'; });
+    $('#ok', sh).onclick = () => {
+      const cliente = $('#c', sh).value.trim(), det = $('#det', sh).value.trim(), total = parse($('#tot', sh).value);
+      if (!cliente || !det) { T.toast('Completá cliente y qué pidió'); return; }
+      const p = { id: st.nextId++, cliente, tel: $('#tel', sh).value.trim() || '0981 000 000', det, total, hora: $('#hr', sh).value || '18:00', fecha: key(hoy()), estado: 'nuevo', entrega, dir: $('#dir', sh).value.trim() || 'A confirmar', pagado: false };
+      st.pedidos.push(p);
+      if (pre) { pre.estado = 'aceptado'; pre.pedido = p.id; st.tab = 'pedidos'; }
+      st.filtro = 'todos';
+      st.aviso = { txt: msgCliente(p), tel: p.tel };
+      save(); T.close(); render(); T.toast(`Pedido #${p.id} creado`);
+    };
+  });
+}
+
+function formPres(){
+  T.sheet('Nuevo presupuesto', `
+    <label class="f">Cliente<input id="c" placeholder="Nombre o negocio"></label>
+    <label class="f">Celular<input id="tel" inputmode="tel" placeholder="09xx xxx xxx"></label>
+    <div class="tiny" style="margin-bottom:6px">Detalle · cantidad · precio unitario</div>
+    <div class="lines" id="ls"></div>
+    <button class="btn sm" id="add" type="button">+ Agregar línea</button>
+    <div class="kv tot mt"><span>Total</span><b id="tt">Gs. 0</b></div>
+    <button class="btn pri full big mt" id="ok">Guardar y enviar</button>`, sh => {
+    const ls = $('#ls', sh);
+    const linea = (d, c, p) => { const r = document.createElement('div'); r.className = 'ln';
+      r.innerHTML = `<input placeholder="Detalle" value="${d || ''}"><input inputmode="numeric" placeholder="Cant." value="${c || 1}"><input inputmode="numeric" data-gs placeholder="Precio" value="${p ? T.num(p) : ''}"><button type="button" aria-label="Quitar">×</button>`;
+      r.querySelector('button').onclick = () => { r.remove(); calc(); }; ls.appendChild(r); };
+    const leer = () => $$('.ln', ls).map(r => { const i = $$('input', r); return { d: i[0].value.trim(), c: parse(i[1].value) || 1, p: parse(i[2].value) }; }).filter(x => x.d && x.p);
+    const calc = () => { $('#tt', sh).textContent = gs(leer().reduce((a, x) => a + x.c * x.p, 0)); };
+    linea(); linea();
+    ls.addEventListener('input', () => setTimeout(calc));
+    $('#add', sh).onclick = () => linea();
+    $('#ok', sh).onclick = () => {
+      const cliente = $('#c', sh).value.trim(), items = leer();
+      if (!cliente || !items.length) { T.toast('Poné el cliente y al menos una línea con precio'); return; }
+      const p = { id: 'P-' + st.nextP++, cliente, tel: $('#tel', sh).value.trim() || '0981 000 000', fecha: key(hoy()), estado: 'pendiente', items };
+      st.presupuestos.unshift(p); st.tab = 'presupuestos'; save(); T.close(); render(); verPres(p.id);
+    };
+  });
+}
+
+function textoPres(p){
+  return `*Presupuesto ${p.id}*\nPara: ${p.cliente}\n\n` + p.items.map(x => `• ${x.c} × ${x.d} — ${gs(x.c * x.p)}`).join('\n') +
+    `\n\n*Total: ${gs(totP(p))}*\nVálido por 7 días. Respondé *SÍ* para confirmar el pedido.`;
+}
+function verPres(id){
+  const p = st.presupuestos.find(x => x.id === id); if (!p) return;
+  T.sheet(`Presupuesto ${p.id}`, `
+    <b style="font-size:17px">${esc(p.cliente)}</b> <span class="tag ${p.estado === 'aceptado' ? 'ok' : 'warn'}">${p.estado === 'aceptado' ? 'Aceptado' : 'Esperando respuesta'}</span>
+    <div class="card mt">${p.items.map(x => `<div class="kv"><span>${x.c} × ${esc(x.d)}</span><b>${gs(x.c * x.p)}</b></div>`).join('')}
+      <div class="kv tot"><span>Total</span><b>${gs(totP(p))}</b></div></div>
+    <div class="row mt"><button class="btn wa" id="wa" style="flex:1">Enviar por WhatsApp</button></div>
+    ${p.estado === 'pendiente' ? '<button class="btn pri full big mt" id="conv">El cliente aceptó → pasar a pedido</button>' : `<div class="notice">Ya es el pedido <b>#${p.pedido}</b>.</div>`}`, sh => {
+    $('#wa', sh).onclick = () => T.wa(p.tel, textoPres(p));
+    const c = $('#conv', sh); if (c) c.onclick = () => formPedido(p);
+  });
+}
+
+render();
+setInterval(() => { if (!$('.sheet-bg.open')) render(); }, 60000);
+})();
+</script>
+</body>
+</html>
