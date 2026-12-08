@@ -104,3 +104,4 @@ dialog .bar{background:var(--bg)}
 .mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .lector .edit-only{display:none!important}
 @media (max-width:640px){.top .brand .toolbar{flex-wrap:nowrap;gap:6px}.top .brand .toolbar .btn,.top .brand .toolbar button{padding:6px 10px;font-size:13px}#who{display:none}}
+.marca{display:flex;flex-direction:column;line-height:1.1}.marca .m1{font:600 20px/1.1 Outfit,sans-serif;letter-spacing:.01em}.marca .m2{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.marca.grande{margin-bottom:14px}.marca.grande .m1{font-size:30px}
