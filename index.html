@@ -434,8 +434,9 @@ async function cargarBase(){
     const d = await r.json(); return Array.isArray(d) && d.length ? d.map(desdeBase) : null;
   }catch(e){ return null; }
 }
+function abrirDesdeLink(){ const m=location.hash.match(/^#p=(.+)$/); if(!m) return; const p=properties.find(x=>x.id===decodeURIComponent(m[1])); if(p) openDetail(p); }
 function init(){ properties = window.PROPERTIES; renderZones(); renderCounts(); renderChips(); render();
-  cargarBase().then(d=>{ if(d){ properties = d; renderZones(); renderCounts(); renderChips(); render(); } }); }
+  cargarBase().then(d=>{ if(d){ properties = d; renderZones(); renderCounts(); renderChips(); render(); } abrirDesdeLink(); }); }
 
 function renderCounts(){
   const by = {};
