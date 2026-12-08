@@ -1,4 +1,4 @@
-# Panel interno de 3M Consultora (Triada)
+# 3M Consultora by Triada (panel interno)
 
 App web instalable (PWA) para el equipo: https://catalogopropiedades.github.io/catalogo/app/
 Se entra con el correo (link mágico, sin contraseña). Solo entran los que están en la tabla `equipo`.

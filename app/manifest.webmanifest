@@ -1,15 +1,15 @@
 {
-  "name": "Triada · Panel 3M Consultora",
-  "short_name": "Panel 3M",
+  "name": "3M Consultora by Triada",
+  "short_name": "3M Consultora",
   "description": "Propiedades, consultas, tareas, publicaciones y pautas de 3M Consultora.",
   "lang": "es-PY",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#070a16",
-  "theme_color": "#070a16",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
-    { "src": "img/triada-icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "img/triada-icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "img/3m-icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/3m-icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
