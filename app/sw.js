@@ -1,8 +1,8 @@
 /* Panel 3M · service worker: se instala como app y abre rápido.
    Los datos (Supabase) nunca se guardan acá: siempre se piden a internet. */
-const V = 'panel3m-v2';
+const V = 'panel3m-v3';
 const FILES = ['./', './index.html', './app.css', './app.js', './config.js', './manifest.webmanifest',
-  './img/triada-logo.svg', './img/triada-logo-dark.svg', './img/triada-icono-192.png', './img/triada-icono-512.png'];
+  './img/3m-logo.png', './img/3m-icono-192.png', './img/3m-icono-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('panel3m') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
