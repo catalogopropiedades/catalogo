@@ -528,7 +528,14 @@ $('#fLogin').onsubmit = async ev => {
   ev.preventDefault(); $('#loginErr').textContent = ''; $('#bLogin').disabled = true;
   const { error } = await sb.auth.signInWithOtp({ email: $('#email').value.trim(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
   $('#bLogin').disabled = false;
-  $('#loginErr').textContent = error ? 'No pudimos mandar el link. Revisá que el correo esté habilitado en el equipo.' : 'Listo: revisá tu correo y tocá el link para entrar.';
+  let msg = 'Listo: revisá tu correo (y la carpeta de spam) y tocá el link para entrar.';
+  if (error) {
+    const t = (error.message || '') + ' ' + (error.status || '') + ' ' + (error.code || '');
+    if (/rate|429|too many|security purposes/i.test(t)) msg = 'Se mandaron muchos links seguidos. Esperá unos minutos y probá de nuevo (tocá el botón una sola vez).';
+    else if (/not allowed|signups|not found|422/i.test(t)) msg = 'Ese correo no está habilitado. Pedile acceso al administrador.';
+    else msg = 'No pudimos mandar el link: ' + (error.message || 'error desconocido') + '.';
+  }
+  $('#loginErr').textContent = msg;
 };
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && !$('#vLogin').classList.contains('hidden')) boot(); });
 $('#bOut').onclick = async () => { await sb.auth.signOut(); show('vLogin'); };
