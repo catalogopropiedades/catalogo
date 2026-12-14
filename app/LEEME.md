@@ -1,7 +1,7 @@
 # 3M Consultora by Triada (panel interno)
 
 App web instalable (PWA) para el equipo: https://catalogopropiedades.github.io/catalogo/app/
-Se entra con el correo (link mágico, sin contraseña). Solo entran los que están en la tabla `equipo`.
+Se entra con correo y contraseña. Solo entran los que están en la tabla `equipo` y tienen el usuario confirmado. Cada uno cambia su contraseña en "Mi contraseña". Si alguien la olvida, puede entrar con un link por correo (cuenta para el límite de correos de Supabase).
 
 ## Qué tiene
 | Pantalla | Para qué |

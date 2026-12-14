@@ -20,3 +20,15 @@ Listo: el panel queda en https://catalogopropiedades.github.io/catalogo/app/ y e
 
 **Roles:** `admin` (todo), `editor` (carga y edita), `lector` (solo mira). Para cambiar un rol:
 `update public.equipo set rol = 'lector' where nombre = 'Nombre';`
+
+## Contraseñas (sin depender de correos)
+El administrador pone una contraseña inicial a cada uno en **SQL Editor** (la escribe él, nunca en el chat ni en archivos):
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('CLAVE-INICIAL', extensions.gen_salt('bf')),
+    email_confirmed_at = coalesce(email_confirmed_at, now())
+where email = 'correo@ejemplo.com';
+```
+
+Se la pasa a la persona en mano o por WhatsApp, y la persona la cambia apenas entra, en "Mi contraseña".

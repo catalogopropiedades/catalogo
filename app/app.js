@@ -526,9 +526,42 @@ $('#bGenBack').onclick = () => show('vEdit');
 // ---------- login ----------
 $('#fLogin').onsubmit = async ev => {
   ev.preventDefault(); $('#loginErr').textContent = ''; $('#bLogin').disabled = true;
-  const { error } = await sb.auth.signInWithOtp({ email: $('#email').value.trim(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
+  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#clave').value });
   $('#bLogin').disabled = false;
-  $('#loginErr').textContent = error ? 'No pudimos mandar el link. Revisá que el correo esté habilitado en el equipo.' : 'Listo: revisá tu correo y tocá el link para entrar.';
+  if (!error) { $('#clave').value = ''; return boot(); }
+  const t = (error.message || '') + ' ' + (error.status || '') + ' ' + (error.code || '');
+  $('#loginErr').textContent = /invalid|credentials|400/i.test(t) ? 'Correo o contraseña incorrectos. Si no tenés contraseña, pedísela al administrador.'
+    : /confirm/i.test(t) ? 'Tu usuario todavía no está activado. Pedíselo al administrador.'
+    : /rate|429|too many/i.test(t) ? 'Demasiados intentos seguidos. Esperá unos minutos.'
+    : 'No se pudo entrar: ' + (error.message || 'error desconocido') + '.';
+};
+// Alternativa: link por correo (cuenta para el límite de correos por hora de Supabase)
+$('#bLink').onclick = async () => {
+  const email = $('#email').value.trim();
+  if (!email) { $('#loginErr').textContent = 'Escribí tu correo arriba y volvé a tocar acá.'; return; }
+  $('#bLink').disabled = true;
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
+  $('#bLink').disabled = false;
+  let msg = 'Listo: revisá tu correo (y la carpeta de spam) y tocá el link para entrar. Adentro podés poner una contraseña nueva en "Mi contraseña".';
+  if (error) {
+    const t = (error.message || '') + ' ' + (error.status || '') + ' ' + (error.code || '');
+    if (/rate|429|too many|security purposes/i.test(t)) msg = 'Se mandaron muchos correos seguidos. Esperá unos minutos y probá de nuevo (tocá una sola vez).';
+    else if (/not allowed|signups|not found|422/i.test(t)) msg = 'Ese correo no está habilitado o no está activado. Pedile acceso al administrador.';
+    else msg = 'No pudimos mandar el link: ' + (error.message || 'error desconocido') + '.';
+  }
+  $('#loginErr').textContent = msg;
+};
+// Cambiar la contraseña propia
+$('#bClave').onclick = () => { $('#c1').value = $('#c2').value = ''; $('#claveErr').textContent = ''; $('#dlgClave').showModal(); };
+$('#claveCerrar').onclick = () => $('#dlgClave').close();
+$('#fClave').onsubmit = async ev => {
+  ev.preventDefault();
+  if ($('#c1').value !== $('#c2').value) { $('#claveErr').textContent = 'Las dos contraseñas no coinciden.'; return; }
+  $('#claveGuardar').disabled = true;
+  const { error } = await sb.auth.updateUser({ password: $('#c1').value });
+  $('#claveGuardar').disabled = false;
+  if (error) { $('#claveErr').textContent = 'No se pudo cambiar: ' + error.message; return; }
+  $('#dlgClave').close(); toast('Contraseña cambiada');
 };
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && !$('#vLogin').classList.contains('hidden')) boot(); });
 $('#bOut').onclick = async () => { await sb.auth.signOut(); show('vLogin'); };
