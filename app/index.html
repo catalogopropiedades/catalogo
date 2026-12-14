@@ -19,11 +19,13 @@
   <section id="vLogin" class="login hidden">
     <img class="logo3m grande" src="img/3m-logo.png" alt="3M Consultora"><div class="marca grande"><span class="m1">3M Consultora</span><span class="m2">by Triada</span></div>
     <h1>Panel del equipo</h1>
-    <p class="muted">Escribí tu correo y te mandamos un link para entrar. No hace falta contraseña.</p>
+    <p class="muted">Entrá con tu correo y tu contraseña.</p>
     <form id="fLogin" class="card">
       <div><label for="email">Correo</label><input id="email" type="email" autocomplete="username" required></div>
-      <button class="primary" type="submit" id="bLogin">Mandarme el link</button>
+      <div><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required></div>
+      <button class="primary" type="submit" id="bLogin">Entrar</button>
       <div id="loginErr" class="warn"></div>
+      <button type="button" id="bLink" style="border:0;background:none;color:var(--muted);font-weight:500;padding:4px 0;text-align:left">¿Olvidaste la contraseña? Entrar con un link por correo</button>
     </form>
   </section>
 
@@ -38,7 +40,8 @@
         <div class="marcaf"><img class="logo3m" src="img/3m-logo.png" alt=""><div class="marca"><span class="m1">3M Consultora</span><span class="m2">by Triada</span></div></div>
         <div class="toolbar" style="margin:0;align-items:center">
           <span class="muted" id="who"></span>
-          <a class="btn" href="../" target="_blank" rel="noopener">Catálogo</a>
+          <a class="btn solo-pc" href="../" target="_blank" rel="noopener">Catálogo</a>
+          <button id="bClave">Mi contraseña</button>
           <button id="bOut">Salir</button>
         </div>
       </div>
@@ -206,6 +209,12 @@ select id, 'Nombre', 'editor', email from auth.users where email = 'correo@ejemp
 
 <dialog id="dlg"><form id="fDlg" method="dialog"><h2 id="dlgTitulo"></h2><div class="grid" id="dlgCampos"></div>
   <div class="bar"><button type="button" class="danger edit-only" id="dlgBorrar">Borrar</button><span style="flex:1"></span><button type="button" id="dlgCerrar">Cerrar</button><button type="submit" class="primary edit-only" id="dlgGuardar">Guardar</button></div>
+</form></dialog>
+<dialog id="dlgClave"><form id="fClave" method="dialog"><h2>Cambiar mi contraseña</h2>
+  <div class="grid"><div class="full"><label for="c1">Contraseña nueva (mínimo 8 caracteres)</label><input id="c1" type="password" autocomplete="new-password" minlength="8" required></div>
+  <div class="full"><label for="c2">Repetila</label><input id="c2" type="password" autocomplete="new-password" minlength="8" required></div>
+  <div class="full warn" id="claveErr"></div></div>
+  <div class="bar"><span style="flex:1"></span><button type="button" id="claveCerrar">Cerrar</button><button type="submit" class="primary" id="claveGuardar">Guardar</button></div>
 </form></dialog>
 <div class="toast" id="toast"></div>
 
