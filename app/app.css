@@ -1,5 +1,4 @@
 :root{--bg:#f3f5f8;--surface:#fff;--surface2:#eef2f6;--ink:#1b2a3d;--muted:#5d6b7c;--line:#dbe2ea;--brand:#2d5b8a;--green:#8fa035;--late:#b4443a;--ok:#4f7d2c;--go:#b07a17;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1620;--surface:#17212d;--surface2:#1e2a38;--ink:#e6ecf2;--muted:#98a7b8;--line:#2a3848;--brand:#7fb0e0;--green:#bccd5c;--late:#ef8b80;--ok:#9fcf72;--go:#e7b55a;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif}
 .wrap{max-width:1000px;margin:0 auto;padding:18px 16px 80px}
@@ -107,3 +106,55 @@ dialog .bar{background:var(--bg)}
 .marca{display:flex;flex-direction:column;line-height:1.1}.marca .m1{font:600 20px/1.1 Outfit,sans-serif;letter-spacing:.01em}.marca .m2{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.marca.grande{margin-bottom:14px}.marca.grande .m1{font-size:30px}
 .marcaf{display:flex;align-items:center;gap:10px}.logo3m{height:40px;width:auto;background:#fff;border-radius:8px;padding:3px 5px}.logo3m.grande{height:96px;padding:8px 12px;margin-bottom:10px}
 @media (max-width:640px){.solo-pc{display:none!important}.top .brand .toolbar button{white-space:nowrap}.marcaf .marca .m1{font-size:17px}.marcaf .logo3m{height:34px}}
+
+/* ===== Tema 3M: blanco, azul noche y un toque de dorado ===== */
+:root{--bg:#ffffff;--surface:#ffffff;--surface2:#f6f4ef;--ink:#141b28;--muted:#6b7280;--line:#ece8e1;--brand:#141b28;--gold:#9a7438;--late:#b4443a;--ok:#3f7a4a;--go:#a8741a;color-scheme:light}
+body{font-size:15px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;padding:0 20px 90px}
+h1{font:500 clamp(24px,5vw,32px)/1.15 Outfit,sans-serif;letter-spacing:-.01em}
+h2{font-weight:500}
+button,.btn{border-radius:10px;border-color:var(--line);transition:background .15s,border-color .15s,box-shadow .15s}
+button:hover,.btn:hover{border-color:#d9d2c6}
+button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+button.primary:hover{background:#232c3d}
+input,select,textarea{border-radius:10px;border-color:var(--line);padding:11px 13px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(154,116,56,.12)}
+.card,.kpi,.row{border-color:var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(20,27,40,.04),0 6px 20px rgba(20,27,40,.03)}
+.row:hover{border-color:#d9d2c6;box-shadow:0 2px 6px rgba(20,27,40,.06),0 10px 28px rgba(20,27,40,.05)}
+.pill{background:var(--surface2);font-weight:600;letter-spacing:.01em}
+.bar{background:#fff}
+.toast{border-radius:12px;background:var(--ink);color:#fff}
+dialog{background:#fff;border-radius:16px;border:0;box-shadow:0 20px 60px rgba(20,27,40,.25)}
+dialog .bar{background:#fff}
+/* Entrada */
+.login{max-width:400px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:40px 0}
+.login .logo-entrada{width:200px;height:auto;margin:0 auto 6px;display:block}
+.login .by{text-align:center;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:34px}
+.login h1{text-align:center;font-size:26px;margin-bottom:4px}
+.login .sub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 22px}
+.login form{border:0;box-shadow:none;padding:0;gap:14px}
+.login input{padding:13px 14px}
+.login button.primary{padding:13px;font-size:16px;margin-top:4px}
+.login .linea{height:1px;background:var(--line);margin:6px 0}
+/* Encabezado */
+.top{background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);margin:0 -20px 22px;padding:12px 20px 0}
+.top .brand img.logo-top{height:54px;width:auto;margin:0}
+.marcaf{gap:12px}.marcaf .by{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);border-left:1px solid var(--line);padding-left:12px;line-height:1.4}
+.nav{margin-top:8px;gap:4px}
+.nav button{padding:10px 14px;font-weight:600;color:var(--muted)}
+.nav button:hover{color:var(--ink)}
+.nav button[aria-current=true]{color:var(--ink);border-bottom-color:var(--gold)}
+/* Inicio */
+#saludo{margin-top:4px}
+#hoyTxt{text-transform:capitalize;font-size:13px;letter-spacing:.04em}
+.kpi{padding:16px 18px}
+.kpi b{font:500 32px/1.05 Outfit,sans-serif;margin-bottom:4px}
+.kpi:hover{border-color:#d9d2c6}
+.box{padding:18px 20px}
+.box h3{font-weight:500;font-size:17px;margin-bottom:12px}
+.box h3 button{padding:6px 12px;font-size:13px}
+.item{border-top-color:var(--line)}
+.etapas .kpi[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(154,116,56,.10)}
+.estados button[aria-pressed=true],.ph .tag{background:var(--ink);border-color:var(--ink)}
+.thumbs img[aria-pressed=true]{border-color:var(--gold)}
+@media (max-width:640px){.wrap{padding:0 14px 90px}.top{margin:0 -14px 18px;padding:10px 14px 0}.top .brand img.logo-top{height:38px}.marcaf .by{display:none}.kpi b{font-size:26px}.login .logo-entrada{width:170px}}
