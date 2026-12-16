@@ -1,6 +1,6 @@
 /* Panel 3M · service worker: se instala como app y abre rápido.
    Los datos (Supabase) nunca se guardan acá: siempre se piden a internet. */
-const V = 'panel3m-v5';
+const V = 'panel3m-v6';
 const FILES = ['./', './index.html', './app.css', './app.js', './config.js', './manifest.webmanifest',
   './img/3m-logo.png', './img/3m-icono-192.png', './img/3m-icono-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
