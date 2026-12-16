@@ -158,3 +158,12 @@ dialog .bar{background:#fff}
 .estados button[aria-pressed=true],.ph .tag{background:var(--ink);border-color:var(--ink)}
 .thumbs img[aria-pressed=true]{border-color:var(--gold)}
 @media (max-width:640px){.wrap{padding:0 14px 90px}.top{margin:0 -14px 18px;padding:10px 14px 0}.top .brand img.logo-top{height:38px}.marcaf .by{display:none}.kpi b{font-size:26px}.login .logo-entrada{width:170px}}
+
+/* Entrada: logo de 3M de fondo, detrás del formulario */
+html,body{background:#fff}
+#vLogin{position:relative;width:100%;max-width:420px;padding:40px 22px;box-sizing:border-box}
+#vLogin::before{content:"";position:fixed;inset:0;background:url(img/3m-logo.png) center 42%/min(88vw,620px) auto no-repeat;opacity:.07;pointer-events:none;z-index:0}
+#vLogin>*{position:relative;z-index:1}
+#vLogin .logo-entrada{width:min(150px,40vw)}
+#vLogin form,#vLogin input,#vLogin button{width:100%;max-width:100%}
+#vLogin input{background:rgba(255,255,255,.9)}
